@@ -28,7 +28,9 @@ workflow Split {
                 v[0].id,
                 e,
                 file( 
-                    is_remote ? v[0].dataset : "${params.inputs}/${v[0].dataset}",
+                    is_remote 
+                        ? v[0].dataset 
+                        : "${params.inputs}/${v[0].dataset}",
                     checkIfExists: !is_remote,
                 ),
                 [
@@ -73,19 +75,24 @@ workflow Split {
         ] } // [id, split_rep], [train, val, test]  
 
     split_inputs_final = split_inputs
-        .map { v -> [ 
-            v[0].id,
-            0,
-            file( 
-                v[0].dataset,
-                checkIfExists: true,
-            ),
-            [
-                structure: v[0].structure,
-                method: v[0].split_method,
-                seed: v[2],
-            ] + v[3]
-        ] }
+        .map { v -> 
+            def is_remote = v[0].dataset.contains("://")
+            return [ 
+                v[0].id,
+                0,
+                file( 
+                    is_remote 
+                        ? v[0].dataset 
+                        : "${params.inputs}/${v[0].dataset}",
+                    checkIfExists: !is_remote,
+                ),
+                [
+                    structure: v[0].structure,
+                    method: v[0].split_method,
+                    seed: v[2],
+                ] + v[3]
+            ] 
+        }
 
     SplitDataFinal(
         split_inputs_final,
