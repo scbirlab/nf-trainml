@@ -1,2 +1,3 @@
 id,dataset,split_method,featurizer_config,model_config,hyperparams,split_structure
-arvore-stokes,hf://datasets/scbirlab/fang-2023-biogen-adme~full,random,feat.json,base.json,grid.json,smiles
+fang-random,hf://datasets/scbirlab/liu-2023-ai~full,random,feat.json,base.json,grid.json,smiles
+fang-scaffold,hf://datasets/scbirlab/liu-2023-ai~full,scaffold,feat.json,base.json,grid.json,smiles

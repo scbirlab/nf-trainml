@@ -10,7 +10,7 @@
       },
       "pipeline": {},
       "features": ["mwt"],
-      "target": "normalized_inhibition"
+      "target": "Mean_inhibition"
     },
     "fit": {
       "skip_eval": true
