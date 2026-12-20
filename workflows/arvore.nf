@@ -95,6 +95,16 @@ workflow Arvore {
         setup_ch.cache_dir,
     )
 
+    readme_input = setup_ch.samples
+        .map { v -> [ 
+            v.id,
+            file( 
+                v.readme_template 
+                    ? "${params.inputs}/${v.readme_template}"
+                    : "${projectDir}/assets/templates/README.md",
+                checkIfExists: true,
+            ), 
+        ] }
     MakeReadme(
         TrainFinal.out.model
             .map { v -> [ v[0].id ] + v[1..-1] }
@@ -103,16 +113,12 @@ workflow Arvore {
                     .map { v -> [ v[0].id ] + v[1..-1] },
                 by: 0,
             )
+            .combine(
+                featurizer_config_ch,
+                by: 0,
+            )
             .combine( 
-                setup_ch.samples
-                    .filter { v -> v.readme_template }
-                    .map { v -> [ 
-                        v.id, 
-                        file( 
-                            "${params.inputs}/${v.readme_template}",
-                            checkIfExists: true,
-                        ), 
-                    ] }, 
+                readme_input, 
                 by: 0,
             )
     )

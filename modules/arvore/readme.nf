@@ -14,6 +14,7 @@ process MakeReadme {
     tuple val( id ), 
         path( model ), 
         path( metrics ),
+        path( feat_config ),
         path( template, stageAs: 'README_template.md' )
 
     output:
@@ -45,6 +46,7 @@ process MakeReadme {
     mkdir -p repo/eval
     cp -rp "${model}" repo/
     cp -rp "${metrics}" repo/eval
+    cp -rp "${feat_config}" repo/featurizer.json
 
     sed '
         s/__NTRAIN__/'"\$ntrain"'/g;

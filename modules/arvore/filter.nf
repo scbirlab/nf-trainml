@@ -21,6 +21,7 @@ process best_model {
     tuple val( id ), path( 'best.tsv' ), emit: best
 
     script:
+    def _dir = direction in ["min", "minimum", "minimize"] ? "True" : "False"
     """
     #!/usr/bin/env python
 
@@ -62,7 +63,7 @@ process best_model {
     df_best = (
         df_summary
         .query("split_name == '${split_name}'")
-        .sort_values(f"{filter_metric}_mean", ascending=${direction == "min" ? "True" : "False"})
+        .sort_values(f"{filter_metric}_mean", ascending=${_dir})
         .groupby("id")
         .head(1)
     )
