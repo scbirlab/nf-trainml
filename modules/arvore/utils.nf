@@ -1,6 +1,6 @@
 process MetaToJSON {
 
-    tag "${meta.id}${filename ? " -> ${filename}" : null}"
+    tag "${id}"
 
     input:
     tuple val( id ), val( meta )
@@ -9,11 +9,11 @@ process MetaToJSON {
     tuple val( id ), val( meta ), path( "merged.json" )
 
     script:
-    def json = groovy.json.JsonBuilder(meta).toPrettyString()
+    def json = new groovy.json.JsonBuilder(meta).toPrettyString()
     """
     cat > merged.json <<'JSON'
-    ${json}
-    JSON
+${json}
+JSON
     """
 
 }
@@ -21,7 +21,7 @@ process MetaToJSON {
 
 process MergeJSON {
 
-    tag "${meta.id}${filename ? " -> ${filename}" : null}"
+    tag "${id}"
 
     input:
     tuple val( id ), val( meta ), path( json1 ), path( json2 )

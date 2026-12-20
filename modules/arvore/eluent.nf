@@ -4,9 +4,9 @@ process SplitData {
     label "big_time"
 
     publishDir(
-        "${params.outputs}/${dir}", 
+        "${params.outputs}", 
         mode: 'copy',
-        saveAs: { "${id}/rep_${rep}/${it}" },
+        saveAs: { "${id}/${dir}/rep_${rep}/${it}" },
     )
 
     // id, dataset, structure, split method, split_rep
@@ -61,9 +61,9 @@ process PlotSplit {
     tag "${id}.${rep}:${split_args.method}"
 
     publishDir(
-        "${params.outputs}/${dir}", 
+        "${params.outputs}", 
         mode: 'copy',
-        saveAs: { "${id}/rep_${rep}/${it}" },
+        saveAs: { "${id}/${dir}/rep_${rep}/${it}" },
     )
 
     // id, dataset, structure, split method, split_rep

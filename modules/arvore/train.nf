@@ -70,8 +70,22 @@ process Evaluate {
         --trust-sklearn-trees \\
         --cache "${cache}" \\
         --data ${validation} \\
-        --result metrics.json \\
+        --metric "pearson" "rmse" "spearman" "mae" \\
+        --result metrics0.json \\
         --output evaluated.parquet
+
+    python -c '
+    import json
+
+    with open("metrics0.json") as f:
+        d = json.load(f)
+    
+    d["split_name"] = "validation"
+    
+    with open("metrics.json", "w") as f:
+        json.dump(d, f)
+    
+    '
 
     """
 }

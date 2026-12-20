@@ -27,12 +27,12 @@ workflow Split {
             return [ 
                 v[0].id,
                 e,
-                file( 
-                    is_remote 
-                        ? v[0].dataset 
-                        : "${params.inputs}/${v[0].dataset}",
-                    checkIfExists: !is_remote,
-                ),
+                is_remote 
+                    ? v[0].dataset 
+                    : file( 
+                        "${params.inputs}/${v[0].dataset}",
+                        checkIfExists: !is_remote,
+                    ),
                 [
                     structure: v[0].structure,
                     method: v[0].split_method,
@@ -84,12 +84,12 @@ workflow Split {
             return [ 
                 v[0].id,
                 0,
-                file( 
-                    is_remote 
-                        ? v[0].dataset 
-                        : "${params.inputs}/${v[0].dataset}",
-                    checkIfExists: !is_remote,
-                ),
+                is_remote 
+                    ? v[0].dataset 
+                    : file( 
+                        "${params.inputs}/${v[0].dataset}",
+                        checkIfExists: !is_remote,
+                    ),
                 [
                     structure: v[0].structure,
                     method: v[0].split_method,

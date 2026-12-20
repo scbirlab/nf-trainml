@@ -42,12 +42,12 @@ workflow FilterBest {
     )
 
     best_config_ch = best_model.out.best
+        .splitCsv( 
+            header: true, 
+            sep: "\t",
+            elem: 1,
+        )
         .map { v -> v[1] }
-        .splitCsv( header: true )
-        .map { v -> [ 
-            v.id, 
-            new BigDecimal( v.config_i ).round(0).toInteger(),
-        ] }
 
     emit:
     best_config = best_config_ch

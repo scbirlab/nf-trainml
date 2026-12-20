@@ -5,9 +5,9 @@ process best_model {
     stageInMode 'link'
 
     publishDir( 
-        "${params.outputs}/summary", 
+        "${params.outputs}/${id}/summary", 
         mode: 'copy',
-        saveAs: { "${id}.${it}" },
+        saveAs: { "${it}" },
     )
 
     input:
@@ -17,8 +17,8 @@ process best_model {
     val split_name
 
     output:
-    tuple val( id ), path( 'summary.csv' ), emit: summary
-    tuple val( id ), path( 'best.csv' ), emit: best
+    tuple val( id ), path( 'summary.tsv' ), emit: summary
+    tuple val( id ), path( 'best.tsv' ), emit: best
 
     script:
     """
@@ -31,6 +31,7 @@ process best_model {
     df = pd.read_csv(
         "${table}",
         low_memory=False,
+        sep="\\t",
     ).assign(id="${id}")
     print(df)
 
@@ -43,35 +44,29 @@ process best_model {
     df_summary = (
         df
         .groupby([
-            col for col in df 
-            if col not in metric_cols
+            "id",
+            "config_i",
+            "split_name",
         ], dropna=False)
     )
     df_summary = (
         df_summary
+        [[col for col in metric_cols if col in df]]
         .agg(["mean", "median", "std", "var"])
     )
     print(df_summary)
     df_summary.columns = [f"{col[0]}_{col[1]}" for col in df_summary.columns]
     print(df_summary)
-    df_summary = (
-        df_summary
-        .assign(**{
-            f"{col}_z": lambda x, c=col: x[f"{c}_mean"]  / x[f"{c}_std"]
-            for col in metric_cols
-        })
-    )
-    print(df_summary)
-    df_summary.to_csv("summary.csv")
+    df_summary.to_csv("summary.tsv", sep="\\t")
 
     df_best = (
         df_summary
-        .query("split == '${split_name}'")
+        .query("split_name == '${split_name}'")
         .sort_values(f"{filter_metric}_mean", ascending=${direction == "min" ? "True" : "False"})
-        .groupby("data")
+        .groupby("id")
         .head(1)
     )
-    df_best.to_csv("best.csv")
+    df_best.to_csv("best.tsv", sep="\\t")
     
     """
 }

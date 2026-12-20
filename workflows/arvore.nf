@@ -83,27 +83,33 @@ workflow Arvore {
     TrainFinal(
         FeaturizeFinal.out,
         setup_ch.hyperparams
-            .combine(
-                FilterBest.out,
-                by: 0,
+            .map { v -> [ v[0], v[1].config_i.toString(), v[1].config ] }
+            .join(
+                FilterBest.out
+                    .map { v -> [ v.id, v.config_i ] },
+                by: [0, 1],
+                failOnDuplicate: true,
             )
-            .filter { v -> v[1].config_i == v[2] },
+            .map { v -> [ v[0], [ config_i: v[1], config: v[2] ] ] },
         xy_ch,
         setup_ch.cache_dir,
     )
 
     MakeReadme(
         TrainFinal.out.model
-        .combine( 
-            TrainFinal.out.eval,
-            by: 0,
-        )
-        .combine( 
-            setup_ch.samples.map { v -> [ 
-                v.id, v.readme_template 
-            ] }, 
-            by: 0,
-        )
+            .map { v -> [ v.id ] + v[1..-1] }
+            .combine( 
+                TrainFinal.out.eval
+                    .map { v -> [ v.id ] + v[1..-1] },
+                by: 0,
+            )
+            .combine( 
+                setup_ch.samples
+                .map { v -> [ 
+                    v.id, v.readme_template 
+                ] }, 
+                by: 0,
+            )
     )
 
     emit:
