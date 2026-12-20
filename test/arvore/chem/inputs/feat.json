@@ -1,4 +1,4 @@
 {
-  "desc2d": ["smiles", "clean-smiles", "descriptors-2d"],
-  "fp": ["smiles", "clean-smiles", "morgan-fp"]
+  "desc2d": ["smiles", ["clean-smiles", "descriptors-2d"]],
+  "fp": ["smiles", ["clean-smiles", "morgan-fingerprint"]]
 }

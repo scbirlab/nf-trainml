@@ -37,4 +37,5 @@ jobs:
     - name: Test arvore pipeline
       run: |
         set -x
-        bash test/run-tests-arvore.sh gh
+        bash test/run-tests-arvore.sh gh simple
+        bash test/run-tests-arvore.sh gh chem

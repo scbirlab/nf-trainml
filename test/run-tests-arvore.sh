@@ -4,6 +4,7 @@ set -xeuo pipefail
 
 script_dir="$(dirname $0)"
 DOCKER=${1:-no}
+CONFIG=${2:-simple}
 
 if [ "$DOCKER" == "gh" ]
 then
@@ -19,17 +20,7 @@ fi
 
 PIPELINE="$(readlink -f "$script_dir"/..)"
 
-ROOT_DIR="$script_dir"/arvore/simple
-nextflow run "$PIPELINE" \
-    -resume $docker_flag \
-    --sample_sheet "$ROOT_DIR"/sample-sheet.csv \
-    --inputs "$ROOT_DIR"/inputs \
-    --outputs "$ROOT_DIR"/outputs \
-    --cache "$ROOT_DIR"/cache \
-    -c "$ROOT_DIR"/nextflow.config \
-    -work-dir "$ROOT_DIR"/work
-
-ROOT_DIR="$script_dir"/arvore/chem
+ROOT_DIR="$script_dir"/arvore/"$CONFIG"
 nextflow run "$PIPELINE" \
     -resume $docker_flag \
     --sample_sheet "$ROOT_DIR"/sample-sheet.csv \
