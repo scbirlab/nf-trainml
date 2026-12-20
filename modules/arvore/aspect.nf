@@ -22,7 +22,7 @@ process ChunkData {
 
     CREATE TEMP VIEW data AS
     SELECT
-        rowid % ${n_chunks} AS chunk_id,
+        (row_number() OVER () - 1) % ${n_chunks} AS chunk_id,
         *
     FROM read_parquet(
         '${dataset}'
@@ -48,7 +48,6 @@ process Aspect {
 
     tag "${meta.id}.${meta.rep}:k=${meta.fold}:${meta.split_name}.${meta.chunk_i}"
     label "big_time"
-    containerOptions { "-v ${cache}:${cache}" }
 
     publishDir(
         "${params.outputs}/${meta.id}/featurized", 
@@ -85,7 +84,7 @@ process StackFeaturized {
     tag "${meta.id}.${meta.rep}:k=${meta.fold}:${meta.split_name}"
 
     input:
-    tuple val( meta ), path( datasets, stageAs: 'data-??????/*.as' )
+    tuple val( meta ), path( datasets, stageAs: 'data-??????/*.parquet' )
 
     output:
     tuple val( meta ), path( "data.parquet" )
@@ -102,9 +101,9 @@ process StackFeaturized {
     SET threads = ${task.cpus};
 
     CREATE TEMP VIEW data AS
-    SELECT * EXCLUDE chunk_id
+    SELECT *
     FROM read_parquet(
-        'data-*/*.as/*.parquet'
+        'data-*/*.parquet'
     );
 
     COPY data TO 'data.parquet' (

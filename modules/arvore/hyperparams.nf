@@ -122,7 +122,7 @@ def expand(config, grid, output):
         writer = csv.DictWriter(
             handle,
             fieldnames=list(manifest[0]),
-            sep="\\t",
+            delimiter="\\t",
         )
         writer.writeheader()
         writer.writerows(manifest)

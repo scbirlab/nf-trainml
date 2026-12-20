@@ -11,9 +11,9 @@ process Train {
     input:
     tuple val( meta ),
         val( xy ),
-        path( train ),
-        path( validation ),
-        path( test ),
+        path( train, stageAs: 'train.parquet' ),
+        path( validation, stageAs: 'validation.parquet' ),
+        path( test, stageAs: 'test.parquet' ),
         path( config )
     path cache
 
@@ -21,9 +21,10 @@ process Train {
     tuple val( meta ), path( 'model.ao' )
 
     script:
-    def targets = xy.target
-        ? "--set box.target=['${xy.target.join('\', \'')}']"
-        : ""
+    // def targets = xy.target
+    //     ? "--set box.target=['${xy.target.join('\', \'')}']"
+    //     : ""
+    def targets = ""
     """
     set -euox pipefail
     export OMP_NUM_THREADS=${task.cpus}

@@ -22,14 +22,14 @@ workflow Train {
         .combine(
             xy_ch,
             by: 0,
-        )  // id, [id, split_rep], [pool, val, test], [config, config_i], [feat, targets]
+        )  // id, [id, split_rep], [pool, val, test], [config, config_i], feat, targets
         .map { v -> [    
-            v[1] + [ config_i: v[4].config_i ],
-            v[2],
-            v[3].train, 
-            v[3].validation, 
-            v[3].test,
-            v[4].config,
+            v[1] + [ config_i: v[3].config_i ],
+            [ features: v[4], target: v[5] ],
+            v[2].train, 
+            v[2].validation, 
+            v[2].test,
+            v[3].config,
         ]}
         .unique()
 

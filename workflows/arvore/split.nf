@@ -22,7 +22,7 @@ workflow Split {
         .combine( split_args )
     
     split_inputs_init = split_inputs
-        .flatMap { v -> (1..v[1]).collect( e ->
+        .flatMap { v -> (1..v[1]).collect { e ->
             def is_remote = v[0].dataset.contains("://")
             return [ 
                 v[0].id,
@@ -37,10 +37,10 @@ workflow Split {
                     structure: v[0].structure,
                     method: v[0].split_method,
                     seed: v[2],
-                    group: v[0].split_group ?: params.split_group, 
+                    groups: v[0].split_group ?: params.split_group, 
                 ] + v[3],
             ]
-        ) }
+        } }
 
     // Workflow
     SplitData( 
@@ -54,8 +54,8 @@ workflow Split {
             SplitData.out.checkpoint
                 .combine( 
                     split_inputs_init
-                        .map { v -> [ v[0], v[-1] ] },
-                    by: 0,
+                        .map { v -> [ v[0], v[1], v[-1] ] },
+                    by: [0, 1],
                 ),
             cache_dir,
             Channel.value( "splits" ),
@@ -67,10 +67,14 @@ workflow Split {
             [
                 id: v[0], 
                 rep: v[1],
-                fold: v[2].split( "_" )[-1],
+                fold: v[2].name.split( "_" )[-1],
             ],
             [ "train", "validation", "test"].collectEntries { e -> [
-                e, v[2].list().find { x -> x.name.contains( e ) }
+                e,
+                file( 
+                    "${v[2]}/" + v[2].list().find { x -> x.contains( e ) },
+                    checkIfExists: true,
+                ),
             ] },
         ] } // [id, split_rep], [train, val, test]  
 
@@ -90,6 +94,7 @@ workflow Split {
                     structure: v[0].structure,
                     method: v[0].split_method,
                     seed: v[2],
+                    groups: v[0].split_group ?: params.split_group, 
                 ] + v[3]
             ] 
         }
@@ -103,25 +108,29 @@ workflow Split {
         PlotSplitFinal(
             SplitDataFinal.out.checkpoint
                 .combine( 
-                    split_inputs_final.map { v -> [ v[0], v[-1] ] },
-                    by: 0,
+                    split_inputs_final.map { v -> [ v[0], v[1], v[-1] ] },
+                    by: [0, 1],
                 ),
             cache_dir,
             Channel.value( "best/data" ),
         )
     }
     split_data_final_out = SplitDataFinal.out.data
+        .transpose()
         .map { v -> [
             [
                 id: v[0], 
                 rep: v[1],
-                fold: v[2].split( "_" )[-1].toInteger(),
+                fold: v[2].name.split( "_" )[-1],
             ],
             [ "train", "validation", "test"].collectEntries { e -> [
-                e, v[2].list().find { x -> x.name.contains( e ) }
-            ],
+                e, 
+                file( 
+                    "${v[2]}/" + v[2].list().find { x -> x.contains( e ) },
+                    checkIfExists: true,
+                ),
+            ] },
         ] } // meta, [train, val, test]  
-    
 
     emit:
     _final = split_data_final_out
