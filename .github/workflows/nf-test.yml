@@ -24,13 +24,17 @@ jobs:
     - uses: actions/checkout@v4
     - uses: conda-incubator/setup-miniconda@v2
       with:
-        python-version: 3.11
-        channels: conda-forge,bioconda,defaults 
+        python-version: 3.14
+        channels: conda-forge,bioconda 
         channel-priority: true
     - uses: nf-core/setup-nextflow@v1
       with:
         version: 25
-    - name: Test Nextflow pipeline
+    - name: Test duvidnn pipeline
       run: |
         set -x
-        bash test/run-tests.sh gh
+        bash test/run-tests-duvidnn.sh gh
+     - name: Test arvore pipeline
+      run: |
+        set -x
+        bash test/run-tests-arvore.sh gh

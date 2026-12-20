@@ -1,0 +1,2 @@
+id,dataset,split_method,featurizer_config,model_config,hyperparams
+arvore-stokes,hf://scbirlab/stokes-2020-ai~eco-full,random,feat.json,base.json,grid.json

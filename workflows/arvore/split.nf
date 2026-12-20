@@ -1,0 +1,109 @@
+include {
+  SplitData;
+  SplitData as SplitDataFinal;
+  PlotSplit;
+  PlotSplit as PlotSplitFinal;
+} from '../modules/eluent.nf'
+
+
+workflow Split {
+
+    take:
+    sample_ch
+    split_args
+    n_reps
+    seed
+    cache_dir
+
+    main:
+    split_inputs = sample_ch
+        .combine( n_reps )
+        .combine( seed )
+        .combine( split_args )
+    
+    split_inputs_init = split_inputs
+        .flatMap { v -> (1..v[1]).collect( e -> [ 
+            v[0].id,
+            e,
+            file( 
+                v[0].dataset,
+                checkIfExists: true,
+            ),
+            [
+                structure: v[0].structure,
+                method: v[0].split_method,
+                seed: v[2],
+            ] + v[3]
+        ] ) }
+
+    // Workflow
+    SplitData( 
+        split_inputs_init,
+        cache_dir,
+        Channel.value( "splits" ),
+    )  // id, split_method, [train, val, test]
+
+    if ( ! params.skip_plot ) {
+        PlotSplit(
+            SplitData.out.checkpoint,
+            cache_dir,
+            Channel.value( "splits" ),
+        )
+    }
+    split_data_out = SplitData.out.data
+        .transpose()
+        .map { v -> [
+            [
+                id: v[0], 
+                rep: v[1],
+                fold: v[2].split( "_" )[-1].toInteger(),
+            ],
+            [ "train", "validation", "test"].collectEntries { e -> [
+                e, v[2].list().find { x -> x.name.contains( e ) }
+            ]
+        ]} // [id, split_rep], [train, val, test]  
+
+    split_inputs_final = split_inputs
+        .map { v -> [ 
+            v[0].id, 
+            file( 
+                v[0].dataset,
+                checkIfExists: true,
+            ),
+            [
+                structure: v[0].structure,
+                method: v[0].split_method,
+                seed: v[2],
+            ] + v[3]
+        ] }
+
+    SplitDataFinal(
+        split_inputs_final,
+        skip_plot,
+        cache_dir,
+        Channel.value( "best/data" ),
+    )
+    if ( ! params.skip_plot ) {
+        PlotSplitFinal(
+            SplitDataFinal.out.checkpoint,
+            cache_dir,
+            Channel.value( "best/data" ),
+        )
+    }
+    split_data_final_out = SplitDataFinal.out.data
+        .map { v -> [
+            [
+                id: v[0], 
+                rep: v[1],
+                fold: v[2].split( "_" )[-1].toInteger(),
+            ],
+            [ "train", "validation", "test"].collectEntries { e -> [
+                e, v[2].list().find { x -> x.name.contains( e ) }
+            ]
+        ]} // meta, [train, val, test]  
+    
+
+    emit:
+    _final = split_data_final_out
+    initial = split_data_out
+}

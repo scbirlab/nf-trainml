@@ -13,6 +13,8 @@ process best_model {
 
     input:
     tuple val( id ), path( table )
+    val metric
+    val direction
 
     output:
     tuple val( id ), path( 'summary.csv' ), emit: summary
@@ -32,10 +34,11 @@ process best_model {
     ).assign(id="${id}")
     print(df)
 
-    metric_cols = [
+    metric_cols = sorted(set([
+        "${metric}", 
         "pearson_r", "rmse", "spearman_rho"
-    ]
-    filter_metric = "pearson_r"
+    ]))
+    filter_metric = "${metric}"
 
     df_summary = (
         df
@@ -64,7 +67,7 @@ process best_model {
     df_best = (
         df_summary
         .query("split == 'test'")
-        .sort_values(f"{filter_metric}_z")
+        .sort_values(f"{filter_metric}_z", ascending=${direction == "min" ? "True" : "False"})
         .groupby("data")
         .tail(1)
     )
