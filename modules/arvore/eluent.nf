@@ -1,8 +1,7 @@
 process SplitData {
 
-    tag "${id}.${rep}:${split_args.split_method}"
+    tag "${id}.${rep}:${split_args.method}"
     label "big_time"
-    containerOptions { "-v ${cache}:${cache}" }
 
     publishDir(
         "${params.outputs}/${dir}", 
@@ -46,7 +45,7 @@ process SplitData {
         --validation "${split_args.split_fracs.val}" \\
         --test "${split_args.split_fracs.test}" \\
         --kfolds ${split_args.n_folds} \\
-        --type "${split_args.split_method}" ${knn_flag} \\
+        --type "${split_args.method}" ${knn_flag} \\
         --seed "${seed}" \\
         --cache "${cache}" \\
         --checkpoint splits.el \\
@@ -59,9 +58,7 @@ process SplitData {
 
 process PlotSplit {
 
-    tag "${id}.${rep}:${split_args.split_method}"
-    label "big_time"
-    containerOptions { "-v ${cache}:${cache}" }
+    tag "${id}.${rep}:${split_args.method}"
 
     publishDir(
         "${params.outputs}/${dir}", 

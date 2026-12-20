@@ -40,7 +40,7 @@ workflow Arvore {
     split_ch = Split(
         setup_ch.samples,
         split_args.map { v -> v["split_reps"] },
-        split_args.map { v -> v.remove("split_reps") },
+        split_args.map { v ->v.findAll { key, value -> key != 'split_reps' }  },
         seed,
         setup_ch.cache_dir,
     )

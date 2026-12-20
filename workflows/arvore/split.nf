@@ -22,7 +22,7 @@ workflow Split {
         .combine( split_args )
     
     split_inputs_init = split_inputs
-        .flatMap { v -> (1..v[1]).collect( e -> {
+        .flatMap { v -> (1..v[1]).collect( e ->
             def is_remote = v[0].dataset.contains("://")
             return [ 
                 v[0].id,
@@ -38,9 +38,9 @@ workflow Split {
                     method: v[0].split_method,
                     seed: v[2],
                     group: v[0].split_group ?: params.split_group, 
-                ] << v[3]
-            ] 
-        } ) }
+                ] + v[3],
+            ]
+        ) }
 
     // Workflow
     SplitData( 
@@ -119,7 +119,7 @@ workflow Split {
             ],
             [ "train", "validation", "test"].collectEntries { e -> [
                 e, v[2].list().find { x -> x.name.contains( e ) }
-            ] },
+            ],
         ] } // meta, [train, val, test]  
     
 
