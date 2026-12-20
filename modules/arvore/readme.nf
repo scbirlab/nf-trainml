@@ -46,7 +46,6 @@ process MakeReadme {
     cp -rp "${model}"/* repo/"${model}"
 
     sed '
-        s/__NROWS__/'"\$nrows"'/g;
         s/__NTRAIN__/'"\$ntrain"'/g;
         s/__TODAY__/'"\$(date)"'/g;
     ' README_template.md \\

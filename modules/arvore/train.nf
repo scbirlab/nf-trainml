@@ -21,8 +21,8 @@ process Train {
     tuple val( meta ), path( 'model.ao' )
 
     script:
-    def targets = xy.targets 
-        ? "--set box.targets=['${xy.targets.join('\', \'')}']"
+    def targets = xy.target
+        ? "--set box.target=['${xy.target.join('\', \'')}']"
         : ""
     """
     set -euox pipefail
@@ -55,7 +55,9 @@ process Evaluate {
     path cache
 
     output:
-    tuple val( meta ), path( 'metrics.json' )
+    tuple val( meta ), path( 'metrics.json' ), emit: metrics
+    tuple val( meta ), path( 'evaluated.parquet' ), emit: data
+
 
     script:
     """
@@ -68,7 +70,7 @@ process Evaluate {
         --cache "${cache}" \\
         --data ${validation} \\
         --result metrics.json \\
-        --output evaluated.csv
+        --output evaluated.parquet
 
     """
 }

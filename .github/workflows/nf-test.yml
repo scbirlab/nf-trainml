@@ -34,7 +34,7 @@ jobs:
       run: |
         set -x
         bash test/run-tests-duvidnn.sh gh
-     - name: Test arvore pipeline
+    - name: Test arvore pipeline
       run: |
         set -x
         bash test/run-tests-arvore.sh gh

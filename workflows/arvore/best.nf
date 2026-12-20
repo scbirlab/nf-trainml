@@ -22,6 +22,7 @@ workflow FilterBest {
         stacked,
         Channel.value( params.selection_metric ),
         Channel.value( params.selection_direction ),
+        Channel.value( "validation" ),
     )
 
     best_config_ch = best_model.out.best

@@ -15,7 +15,7 @@ workflow Featurize {
     main:
     chunk_inputs = data_ch
         .flatMap { v -> v[1].keySet().collect { e ->
-            [ v[0] + [split_name: e], v[2][e] ]
+            [ v[0] + [split_name: e], v[1][e] ]
         } }
 
     ChunkData(
@@ -28,7 +28,9 @@ workflow Featurize {
                 v[0] + [ chunk_i :i ], e
             ] }
         }
+        .map { v -> [ v.id ] + v }
         .combine( feature_ch, by: 0 )
+        .map { v -> v[1..-1] }
 
     Aspect(
         featurizer_input,

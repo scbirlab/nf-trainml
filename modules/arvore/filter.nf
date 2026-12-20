@@ -10,11 +10,11 @@ process best_model {
         saveAs: { "${id}.${it}" },
     )
 
-
     input:
     tuple val( id ), path( table )
     val metric
     val direction
+    val split_name
 
     output:
     tuple val( id ), path( 'summary.csv' ), emit: summary
@@ -36,7 +36,7 @@ process best_model {
 
     metric_cols = sorted(set([
         "${metric}", 
-        "pearson", "rmse", "spearman_rho"
+        "pearson", "rmse", "spearman"
     ]))
     filter_metric = "${metric}"
 
@@ -66,10 +66,10 @@ process best_model {
 
     df_best = (
         df_summary
-        .query("split == 'test'")
-        .sort_values(f"{filter_metric}", ascending=${direction == "min" ? "True" : "False"})
+        .query("split == '${split_name}'")
+        .sort_values(f"{filter_metric}_mean", ascending=${direction == "min" ? "True" : "False"})
         .groupby("data")
-        .tail(1)
+        .head(1)
     )
     df_best.to_csv("best.csv")
     

@@ -22,19 +22,23 @@ workflow Split {
         .combine( split_args )
     
     split_inputs_init = split_inputs
-        .flatMap { v -> (1..v[1]).collect( e -> [ 
-            v[0].id,
-            e,
-            file( 
-                v[0].dataset,
-                checkIfExists: !(v[0].dataset.contains("://")),
-            ),
-            [
-                structure: v[0].structure,
-                method: v[0].split_method,
-                seed: v[2],
-            ] + v[3]
-        ] ) }
+        .flatMap { v -> (1..v[1]).collect( e -> {
+            def is_remote = v[0].dataset.contains("://")
+            return [ 
+                v[0].id,
+                e,
+                file( 
+                    is_remote ? v[0].dataset : "${params.inputs}/${v[0].dataset}",
+                    checkIfExists: !is_remote,
+                ),
+                [
+                    structure: v[0].structure,
+                    method: v[0].split_method,
+                    seed: v[2],
+                    group: v[0].split_group ?: params.split_group, 
+                ] << v[3]
+            ] 
+        } ) }
 
     // Workflow
     SplitData( 
@@ -70,7 +74,8 @@ workflow Split {
 
     split_inputs_final = split_inputs
         .map { v -> [ 
-            v[0].id, 
+            v[0].id,
+            0,
             file( 
                 v[0].dataset,
                 checkIfExists: true,

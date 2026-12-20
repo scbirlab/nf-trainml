@@ -49,6 +49,6 @@ workflow Train {
 
     emit:
     model = FitModel.out
-    eval = Evaluate.out
+    eval = Evaluate.out.metrics
 
 }

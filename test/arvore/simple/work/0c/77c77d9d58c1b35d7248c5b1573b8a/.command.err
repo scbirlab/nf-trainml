@@ -1,0 +1,4 @@
+  File "/nemo/lab/johnsone/home/users/johnsoe/github/nf-trainml/test/arvore/simple/work/0c/77c77d9d58c1b35d7248c5b1573b8a/.command.sh", line 24
+    handle.write("
+                 ^
+SyntaxError: unterminated string literal (detected at line 24)
