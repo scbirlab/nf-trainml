@@ -4,6 +4,7 @@
 .singularity/
 outputs/
 work/
+cache/
 slurm-*
 ~$*.xlsx
 *.html
