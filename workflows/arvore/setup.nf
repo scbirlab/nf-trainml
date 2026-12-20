@@ -31,7 +31,7 @@ workflow Setup {
             file( 
                 v.model_config
                     ? "${v.model_config}"
-                    : "${projectDir}/assets/arvore/base.json", 
+                    : "${projectDir}/assets/arvore/configs/base.json", 
                 checkIfExists: true,
             ),
         ] }
@@ -60,12 +60,12 @@ workflow Setup {
                 config_i: i,
                 config: e,
             ]
-        ] }
+        ] } } 
         .unique()
 
     emit:
     hyperparams = configs_ch
-    cache_dir = cache_root
+    cache_dir = cache_dir
     samples = csv_rows
 
 }

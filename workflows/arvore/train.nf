@@ -1,6 +1,7 @@
 include { 
-  Train;
-} from '../../modules/arvore.nf'
+  Train as FitModel;
+  Evaluate;
+} from '../../modules/arvore/train.nf'
 
 
 workflow Train {
@@ -9,7 +10,6 @@ workflow Train {
     data_ch
     hyperparam_ch
     xy_ch
-    seed
     cache_dir
 
     main:    
@@ -24,21 +24,31 @@ workflow Train {
             by: 0,
         )  // id, [id, split_rep], [pool, val, test], [config, config_i], [feat, targets]
         .map { v -> [    
-            v[1],
-            v[2].train, 
-            v[2].validation, 
-            v[2].test,
-            v[3].config,
+            v[1] + [ config_i: v[4].config_i ],
+            v[2],
+            v[3].train, 
+            v[3].validation, 
+            v[3].test,
+            v[4].config,
         ]}
         .unique()
 
-    Train(
+    FitModel(
         train_input,
-        seed,
+        cache_dir,
+    )
+
+    Evaluate(
+        FitModel.out
+            .combine(
+                train_input.map { v -> [ v[0], v[3], ] },
+                by: 0,
+            ),
         cache_dir,
     )
 
     emit:
-    Train.out
+    model = FitModel.out
+    eval = Evaluate.out
 
 }

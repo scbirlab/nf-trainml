@@ -7,7 +7,7 @@ process SplitData {
     publishDir(
         "${params.outputs}/${dir}", 
         mode: 'copy',
-        saveAs: { "${id}/${split_args.split_method}/rep_${rep}/${it}" },
+        saveAs: { "${id}/rep_${rep}/${it}" },
     )
 
     // id, dataset, structure, split method, split_rep
@@ -16,13 +16,13 @@ process SplitData {
         val( rep ),
         val( dataset ), 
         val( split_args )
-    val cache
+    path cache
     val dir
 
     output:
     tuple val( id ),
         val( rep ),
-        path( "fold_*" ), 
+        path( "data/fold_*" ), 
         emit: data
     tuple val( id ), val( rep ), path( "splits.el" ), emit: checkpoint
 
@@ -45,7 +45,7 @@ process SplitData {
         --train "${split_args.split_fracs.train}" \\
         --validation "${split_args.split_fracs.val}" \\
         --test "${split_args.split_fracs.test}" \\
-        --kfold ${split_args.n_folds} \\
+        --kfolds ${split_args.n_folds} \\
         --type "${split_args.split_method}" ${knn_flag} \\
         --seed "${seed}" \\
         --cache "${cache}" \\
@@ -66,15 +66,16 @@ process PlotSplit {
     publishDir(
         "${params.outputs}/${dir}", 
         mode: 'copy',
-        saveAs: { "${id}/${split_args.split_method}/rep_${rep}/${it}" },
+        saveAs: { "${id}/rep_${rep}/${it}" },
     )
 
     // id, dataset, structure, split method, split_rep
     input:
     tuple val( id ),
         val( rep ),
-        val( checkpoint )
-    val cache
+        path( checkpoint ),
+        val( split_args )
+    path cache
     val dir
 
     output:

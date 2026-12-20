@@ -4,7 +4,7 @@ process Train {
     label 'train'
 
     publishDir(
-        "${params.outputs}/${meta.id}/models/config_${meta.config_i}/fold_${meta.fold}",
+        "${params.outputs}/${meta.id}/models/config_${meta.config_i}/rep_${meta.rep}/fold_${meta.fold}",
         mode: 'copy',
     )
 
@@ -15,29 +15,24 @@ process Train {
         path( validation ),
         path( test ),
         path( config )
-    val seed
+    path cache
 
     output:
     tuple val( meta ), path( 'model.ao' )
 
     script:
-    def features = xy.features 
-        ? "--set box.features=['${xy.features.join('\', \'')}']"
-        : ""
     def targets = xy.targets 
         ? "--set box.targets=['${xy.targets.join('\', \'')}']"
         : ""
-    def seed = meta.rep + seed
     """
     set -euox pipefail
     export OMP_NUM_THREADS=${task.cpus}
 
     arvore train "${train}" \\
         --validation "${validation}" \\
-        --config "${config}" \\
-        ${features} ${targets} \\
-        --set box.model.init_args.random_state=${seed} \\
+        --config "${config}" ${targets} \\
         --set fit.skip_eval=True \\
+        --cache "${cache}" \\
         --checkpoint model.ao
 
     """
@@ -46,11 +41,10 @@ process Train {
 
 process Evaluate {
 
-    tag "${meta.id}:${meta.config_i}:${meta.fold}"
-    label 'train'
+    tag "${meta.id}.${meta.rep}:c=${meta.config_i}:k=${meta.fold}"
 
     publishDir(
-        "${params.outputs}/${meta.id}/models/${meta.config_i}/${meta.fold}",
+        "${params.outputs}/${meta.id}/models/config_${meta.config_i}/rep_${meta.rep}/fold_${meta.fold}",
         mode: 'copy',
     )
 
@@ -58,6 +52,7 @@ process Evaluate {
     tuple val( meta ),
         path( model ),
         path( validation )
+    path cache
 
     output:
     tuple val( meta ), path( 'metrics.json' )
@@ -70,6 +65,7 @@ process Evaluate {
     arvore evaluate \\
         "${model}" \\
         --trust-sklearn-trees \\
+        --cache "${cache}" \\
         --data ${validation} \\
         --result metrics.json \\
         --output evaluated.csv

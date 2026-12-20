@@ -40,7 +40,7 @@ process MakeReadme {
         '
     )
 
-    ntrain=\$(count_rows "${model}"/training.parquet)
+    ntrain=\$(count_rows "${model}"/training-data.as/'*.parquet')
 
     mkdir -p repo/eval repo/"${model}"
     cp -rp "${model}"/* repo/"${model}"

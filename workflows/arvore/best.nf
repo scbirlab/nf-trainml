@@ -1,20 +1,20 @@
 include { 
   stack_tables; 
-} from '../../modules/utils.nf'
+} from '../../modules/arvore/utils.nf'
 include { 
   best_model; 
-} from '../../modules/filter.nf'
+} from '../../modules/arvore/filter.nf'
 
 
 workflow FilterBest {
 
     take:
-    model_ch
+    eval_ch
 
     main:
-    stack_tables(
-        model_ch.out.metrics
-            .map { v -> [v[0].id, v[2]] }
+    stacked = StackJson(
+        eval_ch
+            .map { v -> [ v[0].id, v[1] ] }
             .groupTuple( by: 0 ),
         Channel.value("metrics"),
         Channel.value("all-training.tsv"),

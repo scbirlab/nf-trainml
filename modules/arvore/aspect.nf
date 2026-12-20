@@ -3,13 +3,11 @@ process ChunkData {
     tag "${meta.id}.${meta.rep}:k=${meta.fold}:${meta.split_name}"
 
     input:
-    tuple val( meta ),
-        val( dataset )
+    tuple val( meta ), path( dataset )
     val n_chunks
 
     output:
-    tuple val( meta ),
-        path( "chunk_id=*/*.parquet" )
+    tuple val( meta ), path( "chunk/chunk_id=*/*.parquet" )
 
     script:
     """
@@ -53,20 +51,18 @@ process Aspect {
     containerOptions { "-v ${cache}:${cache}" }
 
     publishDir(
-        "${params.outputs}/featurized", 
+        "${params.outputs}/${meta.id}/featurized", 
         mode: 'copy',
-        saveAs: { "${meta.id}/rep_${meta.rep}/fold_${meta.fold}/${meta.split_name}_${meta.chunk_i}.as" },
+        saveAs: { "rep_${meta.rep}/fold_${meta.fold}/${meta.split_name}_${meta.chunk_i}.as" },
     )
 
     input:
-    tuple val( meta ),
-        val( dataset ), 
-        val( config )
-    val cache
+    tuple val( meta ), path( dataset ), path( config )
+    path cache
 
     output:
-    tuple val( meta ),
-        path( "featurized.as" )
+    tuple val( meta ), path( "featurized.parquet" ), emit: data
+    tuple val( meta ), path( "featurized.as" ), emit: checkpoint
 
     script:
     """
@@ -74,9 +70,10 @@ process Aspect {
 
     aspect featurize \\
         "${dataset}" \\
+        --config "${config}" \\
         --cache "${cache}" \\
         --checkpoint featurized.as \\
-        --force-write-data
+        --output featurized.parquet
 
     """
 
@@ -88,8 +85,7 @@ process StackFeaturized {
     tag "${meta.id}.${meta.rep}:k=${meta.fold}:${meta.split_name}"
 
     input:
-    tuple val( meta ), val( datasets, stageAs: 'data-??????/*.as' )
-    val n_chunks
+    tuple val( meta ), path( datasets, stageAs: 'data-??????/*.as' )
 
     output:
     tuple val( meta ), path( "data.parquet" )

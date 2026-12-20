@@ -87,7 +87,8 @@ workflow {
          test: params.test,
       ],
       knn: params.faiss_neighbors,
-      split_reps: params.split_replicates,ß
+      split_reps: params.split_replicates,
+      n_folds: params.folds,
    ] )
 
    if ( params.backend == "arvore" ) {

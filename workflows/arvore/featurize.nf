@@ -2,7 +2,7 @@ include {
     Aspect;
     ChunkData;
     StackFeaturized;
-} from '../../modules/eluent/aspect.nf'
+} from '../../modules/arvore/aspect.nf'
 
 workflow Featurize {
 

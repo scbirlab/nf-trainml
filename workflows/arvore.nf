@@ -4,21 +4,21 @@ include {
 
 include {
     FilterBest;
-} from './workflows/best.nf'
+} from './workflows/arvore/best.nf'
 include {
     Featurize as FeaturizeInitial;
     Featurize as FeaturizeFinal;
-} from './workflows/featurize.nf'
+} from './workflows/arvore/featurize.nf'
 include {
     Setup;
-} from './workflows/setup.nf'
+} from './workflows/arvore/setup.nf'
 include {
     Split;
-} from './workflows/split.nf'
+} from './workflows/arvore/split.nf'
 include { 
   Train as TrainInitial;
   Train as TrainFinal;
-} from './workflows/train.nf'
+} from './workflows/arvore/train.nf'
 
 
 workflow Arvore {
@@ -39,7 +39,8 @@ workflow Arvore {
         ] }
     split_ch = Split(
         setup_ch.samples,
-        split_args,
+        split_args.map { v -> v["split_replicates"] },
+        split_args.map { v -> v.remove("split_replicates") },
         seed,
         setup_ch.cache_dir,
     )
@@ -49,7 +50,7 @@ workflow Arvore {
             v.id,
             file(
                 v.featurizer_config 
-                    ?: "${projectDir}/assets/aspect/empty.json",
+                    ?: "${projectDir}/assets/aspect/configs/empty.json",
                 checkIfExists: true,
             )
         ] }
@@ -63,13 +64,12 @@ workflow Arvore {
     train_init_ch = TrainInitial(
         featurized_ch,
         setup_ch.hyperparams,
-        setup_ch.xy,
-        seed,
+        xy_ch,
         setup_ch.cache_dir,
     )
 
     best_ch = FilterBest(
-        train_init_ch,
+        train_init_ch.out.eval,
     )
 
     featurized_final_ch = FeaturizeFinal(
@@ -87,15 +87,14 @@ workflow Arvore {
                 by: 0,
             )
             .filter { v -> v[1].config_i == v[2] },
-        setup_ch.xy,
-        seed,
+        xy_ch,
         setup_ch.cache_dir,
     )
 
     MakeReadme(
-        TrainFinal.out
+        TrainFinal.out.model
         .combine( 
-            TrainFinal.out.metrics,
+            TrainFinal.out.eval,
             by: 0,
         )
         .combine( 

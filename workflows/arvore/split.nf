@@ -27,7 +27,7 @@ workflow Split {
             e,
             file( 
                 v[0].dataset,
-                checkIfExists: true,
+                checkIfExists: !(v[0].dataset.contains("://")),
             ),
             [
                 structure: v[0].structure,
@@ -45,7 +45,11 @@ workflow Split {
 
     if ( ! params.skip_plot ) {
         PlotSplit(
-            SplitData.out.checkpoint,
+            SplitData.out.checkpoint
+                .combine( 
+                    split_inputs_init.map { v -> [ v[0], v[-1] ] },
+                    by: 0,
+                ),
             cache_dir,
             Channel.value( "splits" ),
         )
@@ -56,7 +60,7 @@ workflow Split {
             [
                 id: v[0], 
                 rep: v[1],
-                fold: v[2].split( "_" )[-1].toInteger(),
+                fold: v[2].split( "_" )[-1],
             ],
             [ "train", "validation", "test"].collectEntries { e -> [
                 e, v[2].list().find { x -> x.name.contains( e ) }
@@ -79,13 +83,16 @@ workflow Split {
 
     SplitDataFinal(
         split_inputs_final,
-        skip_plot,
         cache_dir,
         Channel.value( "best/data" ),
     )
     if ( ! params.skip_plot ) {
         PlotSplitFinal(
-            SplitDataFinal.out.checkpoint,
+            SplitDataFinal.out.checkpoint
+                .combine( 
+                    split_inputs_final.map { v -> [ v[0], v[-1] ] },
+                    by: 0,
+                ),
             cache_dir,
             Channel.value( "best/data" ),
         )
