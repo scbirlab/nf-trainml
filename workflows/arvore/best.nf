@@ -1,5 +1,6 @@
 include { 
-  StackJSON; 
+    MetaToJSON;
+    StackJSON;
 } from '../../modules/arvore/utils.nf'
 include { 
   best_model; 
@@ -12,9 +13,19 @@ workflow FilterBest {
     eval_ch
 
     main:
+    json_input = eval_ch
+        .map { v -> [ v[0].id ] + v }
+    MetaToJSON(
+        json_input.map { v -> v[0..1] }
+    )
+    MergeJSON(
+        MetaToJSON.out
+            .combine( json_input, by: [0, 1] )
+    )
+    
     stacked = StackJSON(
-        eval_ch
-            .map { v -> [ v[0].id, v[1] ] }
+        MergeJSON
+            .map { v -> [ v[0], v[2] ] },
             .groupTuple( by: 0 ),
         Channel.value("metrics/all-training.tsv"),
     ) 
