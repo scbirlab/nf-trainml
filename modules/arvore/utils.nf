@@ -2,26 +2,18 @@ process MetaToJSON {
 
     tag "${meta.id}${filename ? " -> ${filename}" : null}"
 
-    publishDir(
-        "${params.outputs}/${meta.id}", 
-        mode: 'copy',
-        saveAs: { v -> filename ?: null },
-    )
-
     input:
     tuple val( id ), val( meta )
-    val filename
 
     output:
-    tuple val( id ), val( meta ), path( "meta.json" )
+    tuple val( id ), val( meta ), path( "merged.json" )
 
     script:
     def json = groovy.json.JsonBuilder(meta).toPrettyString()
     """
-    set -eoux pipefail
-
-    echo "${json}" > meta.json
-
+    cat > merged.json <<'JSON'
+    ${json}
+    JSON
     """
 
 }
@@ -31,15 +23,8 @@ process MergeJSON {
 
     tag "${meta.id}${filename ? " -> ${filename}" : null}"
 
-    publishDir(
-        "${params.outputs}/${meta.id}", 
-        mode: 'copy',
-        saveAs: { v -> filename ?: null },
-    )
-
     input:
     tuple val( id ), val( meta ), path( json1 ), path( json2 )
-    val filename
 
     output:
     tuple val( id ), val( meta ), path( "meta.json" )

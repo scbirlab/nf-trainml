@@ -29,8 +29,8 @@ workflow FilterBest {
     )
     
     stacked = StackJSON(
-        MergeJSON
-            .map { v -> [ v[0], v[2] ] },
+        MergeJSON.out
+            .map { v -> [ v[0], v[2] ] }
             .groupTuple( by: 0 ),
         Channel.value("metrics/all-training.tsv"),
     ) 
