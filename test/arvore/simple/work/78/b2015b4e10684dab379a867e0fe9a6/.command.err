@@ -1,3 +1,0 @@
-  File "/nemo/lab/johnsone/home/users/johnsoe/github/nf-trainml/test/arvore/simple/work/78/b2015b4e10684dab379a867e0fe9a6/.command.sh", line 3
-    import csv
-IndentationError: unexpected indent
