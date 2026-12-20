@@ -34,8 +34,8 @@ workflow Split {
                         checkIfExists: !is_remote,
                     ),
                 [
-                    structure: v[0].structure,
-                    method: v[0].split_method,
+                    structure: v[0].plot_structure ?: params.plot_structure,
+                    method: v[0].split_method ?: params.split_method,
                     seed: v[2],
                     groups: v[0].split_group ?: params.split_group, 
                 ] + v[3],
