@@ -1,4 +1,4 @@
- #!/usr/bin/env bash
+#!/usr/bin/env bash
 
 set -xeuo pipefail
 
@@ -16,15 +16,16 @@ else
     docker_flag='-profile local -with-conda'
 fi
 
-PIPELINE="$(readlink -f "$script_dir"/..)"
-ROOT_DIR="$script_dir"/arvore/simple
 
+PIPELINE="$(readlink -f "$script_dir"/..)"
+
+ROOT_DIR="$script_dir"/arvore/simple
 nextflow run "$PIPELINE" \
     -resume $docker_flag \
     --sample_sheet "$ROOT_DIR"/sample-sheet.csv \
-    --inputs "$ROOT_DIR" \
+    --inputs "$ROOT_DIR"/inputs \
     --outputs "$ROOT_DIR"/outputs \
-    --cache "$ROOT_DIR"/outputs/cache \
+    --cache "$ROOT_DIR"/cache \
     -c "$ROOT_DIR"/nextflow.config \
     -work-dir "$ROOT_DIR"/work
 
@@ -32,8 +33,8 @@ ROOT_DIR="$script_dir"/arvore/chem
 nextflow run "$PIPELINE" \
     -resume $docker_flag \
     --sample_sheet "$ROOT_DIR"/sample-sheet.csv \
-    --inputs "$ROOT_DIR" \
+    --inputs "$ROOT_DIR"/inputs \
     --outputs "$ROOT_DIR"/outputs \
-    --cache "$ROOT_DIR"/outputs/cache \
+    --cache "$ROOT_DIR"/cache \
     -c "$ROOT_DIR"/nextflow.config \
     -work-dir "$ROOT_DIR"/work

@@ -30,7 +30,7 @@ workflow Setup {
             v.id, 
             file( 
                 v.model_config
-                    ? "${v.model_config}"
+                    ? "${params.inputs}/${v.model_config}"
                     : "${projectDir}/assets/arvore/configs/base.json", 
                 checkIfExists: true,
             ),
@@ -41,7 +41,7 @@ workflow Setup {
             v.id, 
             file( 
                 v.hyperparams
-                    ? "${v.hyperparams}"
+                    ? "${params.inputs}/${v.hyperparams}"
                     : "${projectDir}/assets/empty.json", 
                 checkIfExists: true,
             ),

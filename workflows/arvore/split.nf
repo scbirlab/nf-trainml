@@ -3,15 +3,15 @@ include {
   SplitData as SplitDataFinal;
   PlotSplit;
   PlotSplit as PlotSplitFinal;
-} from '../modules/eluent.nf'
+} from '../../modules/arvore/eluent.nf'
 
 
 workflow Split {
 
     take:
     sample_ch
-    split_args
     n_reps
+    split_args
     seed
     cache_dir
 
@@ -47,7 +47,8 @@ workflow Split {
         PlotSplit(
             SplitData.out.checkpoint
                 .combine( 
-                    split_inputs_init.map { v -> [ v[0], v[-1] ] },
+                    split_inputs_init
+                        .map { v -> [ v[0], v[-1] ] },
                     by: 0,
                 ),
             cache_dir,
@@ -64,8 +65,8 @@ workflow Split {
             ],
             [ "train", "validation", "test"].collectEntries { e -> [
                 e, v[2].list().find { x -> x.name.contains( e ) }
-            ]
-        ]} // [id, split_rep], [train, val, test]  
+            ] },
+        ] } // [id, split_rep], [train, val, test]  
 
     split_inputs_final = split_inputs
         .map { v -> [ 
@@ -106,8 +107,8 @@ workflow Split {
             ],
             [ "train", "validation", "test"].collectEntries { e -> [
                 e, v[2].list().find { x -> x.name.contains( e ) }
-            ]
-        ]} // meta, [train, val, test]  
+            ] },
+        ] } // meta, [train, val, test]  
     
 
     emit:

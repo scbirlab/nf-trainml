@@ -4,21 +4,21 @@ include {
 
 include {
     FilterBest;
-} from './workflows/arvore/best.nf'
+} from './arvore/best.nf'
 include {
     Featurize as FeaturizeInitial;
     Featurize as FeaturizeFinal;
-} from './workflows/arvore/featurize.nf'
+} from './arvore/featurize.nf'
 include {
     Setup;
-} from './workflows/arvore/setup.nf'
+} from './arvore/setup.nf'
 include {
     Split;
-} from './workflows/arvore/split.nf'
+} from './arvore/split.nf'
 include { 
   Train as TrainInitial;
   Train as TrainFinal;
-} from './workflows/arvore/train.nf'
+} from './arvore/train.nf'
 
 
 workflow Arvore {
@@ -39,8 +39,8 @@ workflow Arvore {
         ] }
     split_ch = Split(
         setup_ch.samples,
-        split_args.map { v -> v["split_replicates"] },
-        split_args.map { v -> v.remove("split_replicates") },
+        split_args.map { v -> v["split_reps"] },
+        split_args.map { v -> v.remove("split_reps") },
         seed,
         setup_ch.cache_dir,
     )
@@ -50,29 +50,30 @@ workflow Arvore {
             v.id,
             file(
                 v.featurizer_config 
-                    ?: "${projectDir}/assets/aspect/configs/empty.json",
+                    ? "${params.inputs}/${v.featurizer_config}"
+                    : "${projectDir}/assets/aspect/configs/empty.json",
                 checkIfExists: true,
             )
         ] }
-    featurized_ch = FeaturizeInitial(
+    FeaturizeInitial(
         split_ch.initial,
         featurizer_config_ch,
         n_chunks,
         setup_ch.cache_dir,
     )
 
-    train_init_ch = TrainInitial(
-        featurized_ch,
+    TrainInitial(
+        FeaturizeInitial.out,
         setup_ch.hyperparams,
         xy_ch,
         setup_ch.cache_dir,
     )
 
-    best_ch = FilterBest(
-        train_init_ch.out.eval,
+    FilterBest(
+        TrainInitial.out.eval,
     )
-
-    featurized_final_ch = FeaturizeFinal(
+    
+    FeaturizeFinal(
         split_ch._final,
         featurizer_config_ch,
         n_chunks,
@@ -80,10 +81,10 @@ workflow Arvore {
     )
 
     TrainFinal(
-        featurized_final_ch,
+        FeaturizeFinal.out,
         setup_ch.hyperparams
             .combine(
-                best_ch,
+                FilterBest.out,
                 by: 0,
             )
             .filter { v -> v[1].config_i == v[2] },

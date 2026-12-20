@@ -35,7 +35,7 @@ workflow Featurize {
         cache_dir,
     )
     
-    Aspect.out
+    Aspect.out.data
         .map { v -> [ v[0].remove("chunk_i"), v[1] ] }
         .groupTuple( by: 0 )
         | StackFeaturized

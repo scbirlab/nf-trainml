@@ -1,5 +1,5 @@
 include { 
-  stack_tables; 
+  StackJSON; 
 } from '../../modules/arvore/utils.nf'
 include { 
   best_model; 
@@ -12,12 +12,11 @@ workflow FilterBest {
     eval_ch
 
     main:
-    stacked = StackJson(
+    stacked = StackJSON(
         eval_ch
             .map { v -> [ v[0].id, v[1] ] }
             .groupTuple( by: 0 ),
-        Channel.value("metrics"),
-        Channel.value("all-training.tsv"),
+        Channel.value("metrics/all-training.tsv"),
     ) 
     best_model(
         stacked,

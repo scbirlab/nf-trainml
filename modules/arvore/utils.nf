@@ -1,15 +1,16 @@
 process StackJSON {
 
-    tag "${meta.id}"
+    tag "${meta.id}${filename ? " -> ${filename}" : null}"
 
     publishDir(
-        "${params.outputs}/${meta.id}/eval", 
+        "${params.outputs}/${meta.id}", 
         mode: 'copy',
-        saveAs: { "${it}" },
+        saveAs: { v -> filename ?: null },
     )
 
     input:
     tuple val( meta ), path( json, stageAs: 'eval-?????/*.json' )
+    val filename
 
     output:
     tuple val( meta ), path( "data.tsv" )
