@@ -80,6 +80,9 @@ process PlotSplit {
         val( rep ),
         path( "plots" )
 
+    when:
+    split_args.structure
+
     script:
     def structure_flag = split_args.structure 
         ? "--structure ${split_args.structure}"

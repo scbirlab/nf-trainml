@@ -1,2 +1,2 @@
-id,dataset,split_method,featurizer_config,model_config,hyperparams,plot_structure
-arvore-stokes,hf://datasets/scbirlab/stokes-2020-ai~eco-full:train,random,feat.json,base.json,grid.json,smiles
+id,dataset,split_method,featurizer_config,model_config,hyperparams,split_structure
+arvore-stokes,hf://datasets/scbirlab/fang-2023-biogen-adme~full,random,feat.json,base.json,grid.json,smiles
