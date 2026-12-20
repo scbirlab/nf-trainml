@@ -40,17 +40,18 @@ process MakeReadme {
         '
     )
 
-    ntrain=\$(count_rows "${model}"/training-data.as/'*.parquet')
+    ntrain=\$(count_rows "${model}"/training-data.as/data.pv/data.parquet)
 
-    mkdir -p repo/eval repo/"${model}"
-    cp -rp "${model}"/* repo/"${model}"
+    mkdir -p repo/eval
+    cp -rp "${model}" repo/
+    cp -rp "${metrics}" repo/eval
 
     sed '
         s/__NTRAIN__/'"\$ntrain"'/g;
         s/__TODAY__/'"\$(date)"'/g;
     ' README_template.md \\
     | sed '/__CONFIG__/r 'repo/"${model}"/config.json \\
-    | sed '/__EVAL__/r 'repo/"${metrics}" \\
+    | sed '/__EVAL__/r 'repo/eval/"${metrics}" \\
     | sed 's/__CONFIG__//g;s/__TRAIN_EVAL__//g;s/__VAL_EVAL__//g;s/__TEST_EVAL__//g;' \\
     > repo/README.md
 

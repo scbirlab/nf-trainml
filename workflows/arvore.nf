@@ -97,22 +97,22 @@ workflow Arvore {
 
     MakeReadme(
         TrainFinal.out.model
-            .map { v -> [ v[0].id ] + v[1..-1] }.view()
+            .map { v -> [ v[0].id ] + v[1..-1] }
             .combine( 
                 TrainFinal.out.eval
-                    .map { v -> [ v[0].id ] + v[1..-1] }.view(),
+                    .map { v -> [ v[0].id ] + v[1..-1] },
                 by: 0,
             )
             .combine( 
                 setup_ch.samples
-                .filter { v -> v.readme_template }
-                .map { v -> [ 
-                    v.id, 
-                    file( 
-                        "${params.inputs}/${v.readme_template}",
-                        checkIfExists: true,
-                    , 
-                ] }.view(), 
+                    .filter { v -> v.readme_template }
+                    .map { v -> [ 
+                        v.id, 
+                        file( 
+                            "${params.inputs}/${v.readme_template}",
+                            checkIfExists: true,
+                        ), 
+                    ] }, 
                 by: 0,
             )
     )

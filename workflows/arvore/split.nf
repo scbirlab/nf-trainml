@@ -108,7 +108,8 @@ workflow Split {
         PlotSplitFinal(
             SplitDataFinal.out.checkpoint
                 .combine( 
-                    split_inputs_final.map { v -> [ v[0], v[1], v[-1] ] },
+                    split_inputs_final
+                        .map { v -> [ v[0], v[1], v[-1] ] },
                     by: [0, 1],
                 ),
             cache_dir,
