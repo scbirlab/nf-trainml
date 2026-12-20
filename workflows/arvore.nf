@@ -97,10 +97,10 @@ workflow Arvore {
 
     MakeReadme(
         TrainFinal.out.model
-            .map { v -> [ v.id ] + v[1..-1] }
+            .map { v -> [ v[0].id ] + v[1..-1] }
             .combine( 
                 TrainFinal.out.eval
-                    .map { v -> [ v.id ] + v[1..-1] },
+                    .map { v -> [ v[0].id ] + v[1..-1] },
                 by: 0,
             )
             .combine( 
