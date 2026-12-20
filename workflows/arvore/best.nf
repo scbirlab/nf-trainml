@@ -1,5 +1,6 @@
 include { 
     MetaToJSON;
+    MergeJSON;
     StackJSON;
 } from '../../modules/arvore/utils.nf'
 include { 
@@ -16,11 +17,15 @@ workflow FilterBest {
     json_input = eval_ch
         .map { v -> [ v[0].id ] + v }
     MetaToJSON(
-        json_input.map { v -> v[0..1] }
+        json_input
+            .map { v -> v[0..1] }
     )
     MergeJSON(
         MetaToJSON.out
-            .combine( json_input, by: [0, 1] )
+            .combine( 
+                json_input, 
+                by: [0, 1],
+            )
     )
     
     stacked = StackJSON(
@@ -41,7 +46,7 @@ workflow FilterBest {
         .splitCsv( header: true )
         .map { v -> [ 
             v.id, 
-            new BigDecimal( v.config_i ).round(0).toInteger() 
+            new BigDecimal( v.config_i ).round(0).toInteger(),
         ] }
 
     emit:
