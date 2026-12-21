@@ -105,7 +105,7 @@ workflow Arvore {
                 checkIfExists: true,
             ), 
         ] }
-    outer_metrics = outer_metrics = TrainOuter.out.eval
+    outer_metrics = TrainOuter.out.eval
         .map { v -> [v[0], v[2]] }
         .groupTuple(by: 0)
     MakeReadme(

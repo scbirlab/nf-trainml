@@ -94,15 +94,22 @@ workflow Split {
         )
         .combine( split_args )
         .flatMap { v -> (1..v[3]).collect { e ->
+            def args = v[-2] + v[-1]
+            def val_fraction = args.split_fracs.val /
+                (1.0 - args.split_fracs.test)
             return [ 
                 v[0],
                 e,
                 false,
                 v[2].train,
-                v[-2] + v[-1] + [ 
+                args + [ 
                     method: null,
-                    groups: ['group'] + (args.groups ?: []),
-                    split_fracs: [ train: 1.0, val: 0.0, test: 0.0 ],
+                    groups: ['group'] + (v[-2].groups ?: []),
+                    split_fracs: [
+                        train: 1.0 - val_fraction,
+                        val: val_fraction,
+                        test: 0.0,
+                    ],
                 ],
             ]
         } }

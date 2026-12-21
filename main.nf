@@ -82,6 +82,25 @@ workflow {
    )
    def _val = params.validation_fraction ?: 0.0
    def _train = 1.0 - _val - params.test_fraction
+
+   if (params.inner_folds < 1) {
+      throw new IllegalArgumentException(
+         "inner_folds must be at least 1"
+      )
+   }
+
+   if (params.inner_folds > 1 && _val > 0) {
+      throw new IllegalArgumentException(
+         "validation_fraction cannot be specified with multiple inner folds"
+      )
+   }
+
+   if (params.inner_folds == 1 && _val <= 0) {
+      throw new IllegalArgumentException(
+         "Single-fold training requires a positive validation_fraction"
+      )
+   }
+
    split_args = Channel.value( [
       split_fracs: [
          train: _train,
