@@ -27,8 +27,7 @@ workflow Train {
             v[1] + [ config_i: v[3].config_i ],
             [ features: v[4], target: v[5] ],
             v[2].train, 
-            v[2].validation, 
-            v[2].test,
+            v[2].validation ?: [],
             v[3].config,
         ]}
         .unique()
@@ -46,10 +45,21 @@ workflow Train {
         ] } }
     Evaluate(
         FitModel.out
+            .map { v -> [
+                v[0].findAll { k, x -> k != 'config_i' },
+                v[0],
+                v[1],
+            ] }
             .combine(
                 eval_inputs,
                 by: 0,
-            ),
+            )
+            .map { v -> [
+                v[1],  // complete model metadata
+                v[2],  // checkpoint
+                v[3],  // partition name
+                v[4],  // partition data
+            ] },
         cache_dir,
     )
 

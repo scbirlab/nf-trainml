@@ -16,49 +16,35 @@ workflow Split {
 
     main:
     split_inputs = sample_ch
-        .combine( n_reps )
         .combine( seed )
         .combine( split_args )
-    
-    split_inputs_init = split_inputs
-        .flatMap { v -> (1..v[1]).collect { e ->
-            def is_remote = v[0].dataset.contains("://")
-            return [ 
-                v[0].id,
-                e,
-                is_remote ? v[0].dataset : false,
-                file( is_remote
-                        ? "placeholder"
-                        : "${params.inputs}/${v[0].dataset}"
-                    checkIfExists: !is_remote,
-                ),
-                [
-                    structure: v[0].split_structure ?: params.split_structure,
-                    method: v[0].split_method ?: params.split_method,
-                    seed: v[2],
-                    groups: v[0].split_group ?: params.split_group,
-                ] + v[3],
-            ]
-        } }
 
     split_inputs_outer = split_inputs
         .map { v ->
             def is_remote = v[0].dataset.contains("://")
             return [ 
                 v[0].id,
-                -99,
+                0,
                 is_remote ? v[0].dataset : false,
-                file( is_remote
+                file( 
+                    is_remote
                         ? "placeholder"
-                        : "${params.inputs}/${v[0].dataset}"
+                        : "${params.inputs}/${v[0].dataset}",
                     checkIfExists: !is_remote,
                 ),
                 [
                     structure: v[0].split_structure ?: params.split_structure,
                     method: v[0].split_method ?: params.split_method,
-                    seed: v[2],
+                    seed: v[1],
                     groups: v[0].split_group ?: params.split_group,
-                ] + v[3] + [ n_folds: 1 ],
+                ] + v[2] + [ 
+                    n_folds: 1,
+                    split_fracs: [
+                        train: 1.0 - v[2].split_fracs.test,
+                        val: 0.0,
+                        test: v[2].split_fracs.test,
+                    ],
+                ],
             ]
         }
 
@@ -73,15 +59,15 @@ workflow Split {
         PlotSplit(
             SplitDataOuter.out.checkpoint
                 .combine( 
-                    split_inputs_init
+                    split_inputs_outer
                         .map { v -> [ v[0], v[1], v[-1] ] },
                     by: [0, 1],
                 ),
             cache_dir,
-            Channel.value( "splits" ),
+            Channel.value( "best/data" ),
         )
     }
-    def split_names =  ["train", "validation", "validation_partial", "test"]
+
     split_data_out = SplitDataOuter.out.data
         .transpose()
         .map { v -> [
@@ -90,34 +76,33 @@ workflow Split {
                 rep: v[1],
                 fold: v[2].name.split( "_" )[-1],
             ],
-            split_names.collectEntries { e -> [
-                e,
-                file( 
-                    "${v[2]}/" + v[2].list().find { x -> x.contains( e ) },
-                    checkIfExists: true,
-                ),
-            ] },
+            v[2].listFiles()
+                .findAll { it.name.endsWith(".parquet") }
+                .collectEntries { f -> [
+                    f.name.replaceFirst(/\.parquet$/, ""),
+                    f,
+                ] },
         ] } // [id, split_rep], [train, val, test]  
 
-    split_inputs_inner = split_inputs
-        .flatMap { v -> (1..v[1]).collect { e ->
-            def is_remote = v[0].dataset.contains("://")
+    split_inputs_inner = split_data_out
+        .map { v -> [ v[0].id ] + v }
+        .combine( n_reps )
+        .combine ( 
+            split_inputs_outer
+                .map { v -> [ v[0], v[-1] ] }, 
+            by: 0,
+        )
+        .combine( split_args )
+        .flatMap { v -> (1..v[3]).collect { e ->
             return [ 
-                v[0].id,
+                v[0],
                 e,
-                is_remote ? v[0].dataset : false,
-                file( is_remote
-                        ? "placeholder"
-                        : "${params.inputs}/${v[0].dataset}"
-                    checkIfExists: !is_remote,
-                ),
-                [
-                    structure: v[0].split_structure ?: params.split_structure,
-                    method: v[0].split_method ?: params.split_method,
-                    seed: v[2],
-                    groups: v[0].split_group ?: params.split_group,
-                ] + v[3] + [ 
-                    split_fracs: [ train: 1., validation: 0., test: 0. ],
+                false,
+                v[2].train,
+                v[-2] + v[-1] + [ 
+                    method: null,
+                    groups: ['group'] + (args.groups ?: []),
+                    split_fracs: [ train: 1.0, val: 0.0, test: 0.0 ],
                 ],
             ]
         } }
@@ -125,7 +110,7 @@ workflow Split {
     SplitDataInner(
         split_inputs_inner,
         cache_dir,
-        Channel.value( "best/data" ),
+        Channel.value( "splits" ),
     )
     split_data_inner_out = SplitDataInner.out.data
         .transpose()
@@ -135,13 +120,12 @@ workflow Split {
                 rep: v[1],
                 fold: v[2].name.split( "_" )[-1],
             ],
-            split_names.collectEntries { e -> [
-                e, 
-                file( 
-                    "${v[2]}/" + v[2].list().find { x -> x.contains( e ) },
-                    checkIfExists: true,
-                ),
-            ] },
+            v[2].listFiles()
+                .findAll { it.name.endsWith(".parquet") }
+                .collectEntries { f -> [
+                    f.name.replaceFirst(/\.parquet$/, ""),
+                    f,
+                ] },
         ] } // meta, [train, val, test]  
 
     emit:

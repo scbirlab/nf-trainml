@@ -6,7 +6,7 @@ include {
     FilterBest;
 } from './arvore/best.nf'
 include {
-    Featurize as FeaturizeInnner;
+    Featurize as FeaturizeInner;
     Featurize as FeaturizeOuter;
 } from './arvore/featurize.nf'
 include {
@@ -105,14 +105,17 @@ workflow Arvore {
                 checkIfExists: true,
             ), 
         ] }
+    outer_metrics = outer_metrics = TrainOuter.out.eval
+        .map { v -> [v[0], v[2]] }
+        .groupTuple(by: 0)
     MakeReadme(
         TrainOuter.out.model
-            .map { v -> [ v[0].id ] + v[1..-1] }
-            .combine( 
-                TrainOuter.out.eval
-                    .map { v -> [ v[0].id ] + v[1..-1] },
-                by: 0,
-            )
+            .join(outer_metrics, by: 0)
+            .map { v -> [
+                v[0].id,
+                v[1],
+                v[2],
+            ] }
             .combine(
                 featurizer_config_ch,
                 by: 0,

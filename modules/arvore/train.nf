@@ -13,7 +13,6 @@ process Train {
         val( xy ),
         path( train, stageAs: 'train.parquet' ),
         path( validation, stageAs: 'validation.parquet' ),
-        path( test, stageAs: 'test.parquet' ),
         path( config )
     path cache
 
@@ -25,16 +24,22 @@ process Train {
     //     ? "--set box.target=['${xy.target.join('\', \'')}']"
     //     : ""
     def targets = ""
+    def validation_flag = validation
+        ? "--validation '${validation}'"
+        : ""
     """
     set -euox pipefail
     export OMP_NUM_THREADS=${task.cpus}
 
-    arvore train "${train}" \\
-        --validation "${validation}" \\
+    mkdir cache-local
+    XDG_CACHE_HOME="\$(readlink -f cache-local)" \\
+    arvore train "${train}" ${validation_flag} \\
         --config "${config}" ${targets} \\
         --set fit.skip_eval=True \\
-        --cache "${cache}" \\
+        --cache cache-local \\
         --checkpoint model.ao
+
+    [ -d cache-local ] && rm -r cache-local
 
     """
 }
@@ -42,12 +47,12 @@ process Train {
 
 process Evaluate {
 
-    tag "${meta.id}.${meta.rep}:c=${meta.config_i}:k=${meta.fold}"
+    tag "${meta.id}.${meta.rep}:c=${meta.config_i}:k=${meta.fold}:s=${split_name}"
 
     publishDir(
         "${params.outputs}/${meta.id}/models/config_${meta.config_i}/rep_${meta.rep}/fold_${meta.fold}",
         mode: 'copy',
-        saveAs: { "${split_name}-${it}" }
+        saveAs: { "${it}" }
     )
 
     input:
@@ -58,8 +63,8 @@ process Evaluate {
     path cache
 
     output:
-    tuple val( meta ), val( split_name ), path( 'metrics.json' ), emit: metrics
-    tuple val( meta ), val( split_name ), path( 'eval.parquet' ), emit: data
+    tuple val( meta ), val( split_name ), path( '*-metrics.json' ), emit: metrics
+    tuple val( meta ), val( split_name ), path( '*-eval.parquet' ), emit: data
 
 
     script:
@@ -67,14 +72,18 @@ process Evaluate {
     set -euox pipefail
     export OMP_NUM_THREADS=${task.cpus}
 
+    mkdir cache-local
+    XDG_CACHE_HOME="\$(readlink -f cache-local)" \\
     arvore evaluate \\
         "${model}" \\
         --trust-sklearn-trees \\
-        --cache "${cache}" \\
+        --cache cache-local \\
         --data ${data} \\
         --metric "pearson" "rmse" "spearman" "mae" \\
         --result metrics0.json \\
-        --output eval.parquet
+        --output "${split_name}"-eval.parquet
+
+    [ -d cache-local ] && rm -r cache-local
 
     python -c '
     import json
@@ -84,8 +93,8 @@ process Evaluate {
     
     d["split_name"] = "${split_name}"
     
-    with open("metrics.json", "w") as f:
-        json.dump(d, f)
+    with open("${split_name}-metrics.json", "w") as f:
+        json.dump(d, f, indent=2)
     
     '
 

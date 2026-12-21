@@ -15,8 +15,11 @@ workflow FilterBest {
 
     main:
     json_input = eval_ch
-        .groupTuple( by: 0 )
-        .map { v -> [ v[0].id, v[0], v[2] ] }
+        .map { v -> [
+            v[0].id,
+            v[0] + [ split_name: v[1] ],
+            v[2],
+        ] }
     MetaToJSON(
         json_input
             .map { v -> v[0..1] }

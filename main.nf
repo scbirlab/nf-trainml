@@ -81,10 +81,11 @@ workflow {
       checkIfExists: true,
    )
    def _val = params.validation_fraction ?: 0.0
+   def _train = 1.0 - _val - params.test_fraction
    split_args = Channel.value( [
       split_fracs: [
-         train: 1.0 - val - params.test_fraction,
-         val: val,
+         train: _train,
+         val: _val,
          test: params.test_fraction,
       ],
       knn: params.faiss_neighbors,
@@ -106,9 +107,9 @@ workflow {
       Duvidnn(
          sample_ch,
          Channel.value([
-            train: params.train,
-            val: params.validation,
-            test: params.test,
+            train: _train,
+            val: _val,
+            test: params.test_fraction,
          ]),
          Channel.value( params.k ),
          Channel.value( params.n_partitions ),

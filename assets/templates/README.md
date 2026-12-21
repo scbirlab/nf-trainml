@@ -3,12 +3,30 @@
 Date: __TODAY__
 Number of training rows: __NTRAIN__
 
-Eval results:
+E## Eval results
+
+Train
 
 ```{json}
-__EVAL__
+__TRAIN_EVAL__
 
 ```
+
+Validation
+
+```{json}
+__VAL_EVAL__
+
+```
+
+Test
+
+```{json}
+__TEST_EVAL__
+
+```
+
+## Usage
 
 Use model with arvore:
 
@@ -19,6 +37,8 @@ arvore predict model.ao \
     --data candidates.csv \
     --output predictions.parquet
 ```
+
+## Model configuration
 
 Model config:
 

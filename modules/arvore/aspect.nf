@@ -7,7 +7,9 @@ process ChunkData {
     val n_chunks
 
     output:
-    tuple val( meta ), path( "chunk/chunk_id=*/*.parquet", arity: '1..*' )
+    tuple val( meta ), 
+        path( "chunk/chunk_id=*/*.parquet"),
+        optional: true
 
     script:
     """
@@ -37,6 +39,14 @@ process ChunkData {
     EOF
 
     rm -r duckdb
+
+    if ! compgen -G 'chunk/chunk_id=*/*.parquet' >/dev/null; then
+        echo "Empty partition: ${meta.split_name}" >&2
+
+        if [[ "${meta.split_name}" == "train" ]]; then
+            exit 1
+        fi
+    fi
 
     """
 

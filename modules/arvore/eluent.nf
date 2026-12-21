@@ -1,6 +1,6 @@
 process SplitData {
 
-    tag "${id}.${rep}:${split_args.method}"
+    tag "${id}.${rep}:${split_args.method ?: split_args.groups}"
     label "big_time"
 
     publishDir(
@@ -22,7 +22,7 @@ process SplitData {
     output:
     tuple val( id ),
         val( rep ),
-        path( "data/fold_*" ), 
+        path( "data/*fold*_*" ), 
         emit: data
     tuple val( id ), val( rep ), path( "splits.el" ), emit: checkpoint
 
@@ -33,6 +33,9 @@ process SplitData {
         : ""
     def groups_flag = split_args.groups 
         ? "--group-columns ${split_args.groups.join(' ')}"
+        : ""
+    def method_flag = split_args.method
+        ? "--type ${split_args.method}"
         : ""
     def knn_flag = split_args.knn 
         ? "--n-neighbors ${split_args.knn}"
@@ -47,7 +50,7 @@ process SplitData {
         --validation "${split_args.split_fracs.val}" \\
         --test "${split_args.split_fracs.test}" \\
         --kfolds ${split_args.n_folds} \\
-        --type "${split_args.method}" ${knn_flag} \\
+        ${method_flag} ${knn_flag} \\
         --seed "${seed}" \\
         --cache "${cache}" \\
         --checkpoint splits.el \\

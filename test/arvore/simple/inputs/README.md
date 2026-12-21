@@ -10,10 +10,25 @@ __CONFIG__
 
 ```
 
-Eval results:
+## Eval results
+
+Train
 
 ```{json}
-__EVAL__
+__TRAIN_EVAL__
 
 ```
 
+Validation
+
+```{json}
+__VAL_EVAL__
+
+```
+
+Test
+
+```{json}
+__TEST_EVAL__
+
+```
