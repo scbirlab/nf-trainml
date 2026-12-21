@@ -1,8 +1,7 @@
 include {
-  SplitData;
-  SplitData as SplitDataFinal;
+  SplitData as SplitDataInner;
+  SplitData as SplitDataOuter;
   PlotSplit;
-  PlotSplit as PlotSplitFinal;
 } from '../../modules/arvore/eluent.nf'
 
 
@@ -27,31 +26,52 @@ workflow Split {
             return [ 
                 v[0].id,
                 e,
-                is_remote 
-                    ? v[0].dataset 
-                    : file( 
-                        "${params.inputs}/${v[0].dataset}",
-                        checkIfExists: !is_remote,
-                    ),
+                is_remote ? v[0].dataset : false,
+                file( is_remote
+                        ? "placeholder"
+                        : "${params.inputs}/${v[0].dataset}"
+                    checkIfExists: !is_remote,
+                ),
                 [
                     structure: v[0].split_structure ?: params.split_structure,
                     method: v[0].split_method ?: params.split_method,
                     seed: v[2],
-                    groups: v[0].split_group ?: params.split_group, 
+                    groups: v[0].split_group ?: params.split_group,
                 ] + v[3],
             ]
         } }
 
+    split_inputs_outer = split_inputs
+        .map { v ->
+            def is_remote = v[0].dataset.contains("://")
+            return [ 
+                v[0].id,
+                -99,
+                is_remote ? v[0].dataset : false,
+                file( is_remote
+                        ? "placeholder"
+                        : "${params.inputs}/${v[0].dataset}"
+                    checkIfExists: !is_remote,
+                ),
+                [
+                    structure: v[0].split_structure ?: params.split_structure,
+                    method: v[0].split_method ?: params.split_method,
+                    seed: v[2],
+                    groups: v[0].split_group ?: params.split_group,
+                ] + v[3] + [ n_folds: 1 ],
+            ]
+        }
+
     // Workflow
-    SplitData( 
-        split_inputs_init,
+    SplitDataOuter( 
+        split_inputs_outer,
         cache_dir,
         Channel.value( "splits" ),
     )  // id, split_method, [train, val, test]
 
     if ( ! params.skip_plot ) {
         PlotSplit(
-            SplitData.out.checkpoint
+            SplitDataOuter.out.checkpoint
                 .combine( 
                     split_inputs_init
                         .map { v -> [ v[0], v[1], v[-1] ] },
@@ -61,7 +81,8 @@ workflow Split {
             Channel.value( "splits" ),
         )
     }
-    split_data_out = SplitData.out.data
+    def split_names =  ["train", "validation", "validation_partial", "test"]
+    split_data_out = SplitDataOuter.out.data
         .transpose()
         .map { v -> [
             [
@@ -69,7 +90,7 @@ workflow Split {
                 rep: v[1],
                 fold: v[2].name.split( "_" )[-1],
             ],
-            [ "train", "validation", "test"].collectEntries { e -> [
+            split_names.collectEntries { e -> [
                 e,
                 file( 
                     "${v[2]}/" + v[2].list().find { x -> x.contains( e ) },
@@ -78,45 +99,35 @@ workflow Split {
             ] },
         ] } // [id, split_rep], [train, val, test]  
 
-    split_inputs_final = split_inputs
-        .map { v -> 
+    split_inputs_inner = split_inputs
+        .flatMap { v -> (1..v[1]).collect { e ->
             def is_remote = v[0].dataset.contains("://")
             return [ 
                 v[0].id,
-                0,
-                is_remote 
-                    ? v[0].dataset 
-                    : file( 
-                        "${params.inputs}/${v[0].dataset}",
-                        checkIfExists: !is_remote,
-                    ),
+                e,
+                is_remote ? v[0].dataset : false,
+                file( is_remote
+                        ? "placeholder"
+                        : "${params.inputs}/${v[0].dataset}"
+                    checkIfExists: !is_remote,
+                ),
                 [
                     structure: v[0].split_structure ?: params.split_structure,
                     method: v[0].split_method ?: params.split_method,
                     seed: v[2],
-                    groups: v[0].split_group ?: params.split_group, 
-                ] + v[3]
-            ] 
-        }
+                    groups: v[0].split_group ?: params.split_group,
+                ] + v[3] + [ 
+                    split_fracs: [ train: 1., validation: 0., test: 0. ],
+                ],
+            ]
+        } }
 
-    SplitDataFinal(
-        split_inputs_final,
+    SplitDataInner(
+        split_inputs_inner,
         cache_dir,
         Channel.value( "best/data" ),
     )
-    if ( ! params.skip_plot ) {
-        PlotSplitFinal(
-            SplitDataFinal.out.checkpoint
-                .combine( 
-                    split_inputs_final
-                        .map { v -> [ v[0], v[1], v[-1] ] },
-                    by: [0, 1],
-                ),
-            cache_dir,
-            Channel.value( "best/data" ),
-        )
-    }
-    split_data_final_out = SplitDataFinal.out.data
+    split_data_inner_out = SplitDataInner.out.data
         .transpose()
         .map { v -> [
             [
@@ -124,7 +135,7 @@ workflow Split {
                 rep: v[1],
                 fold: v[2].name.split( "_" )[-1],
             ],
-            [ "train", "validation", "test"].collectEntries { e -> [
+            split_names.collectEntries { e -> [
                 e, 
                 file( 
                     "${v[2]}/" + v[2].list().find { x -> x.contains( e ) },
@@ -134,6 +145,6 @@ workflow Split {
         ] } // meta, [train, val, test]  
 
     emit:
-    _final = split_data_final_out
-    initial = split_data_out
+    outer = split_data_out
+    inner = split_data_inner_out
 }

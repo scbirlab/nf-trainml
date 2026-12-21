@@ -80,15 +80,16 @@ workflow {
       params.sample_sheet,
       checkIfExists: true,
    )
+   def _val = params.validation_fraction ?: 0.0
    split_args = Channel.value( [
       split_fracs: [
-         train: params.train,
-         val: params.validation,
-         test: params.test,
+         train: 1.0 - val - params.test_fraction,
+         val: val,
+         test: params.test_fraction,
       ],
       knn: params.faiss_neighbors,
       split_reps: params.split_replicates,
-      n_folds: params.folds,
+      n_folds: params.inner_folds,
    ] )
 
    if ( params.backend == "arvore" ) {

@@ -13,7 +13,8 @@ process SplitData {
     input:
     tuple val( id ),
         val( rep ),
-        val( dataset ), 
+        val( remote_dataset ),
+        path( local_dataset ), 
         val( split_args )
     path cache
     val dir
@@ -26,6 +27,7 @@ process SplitData {
     tuple val( id ), val( rep ), path( "splits.el" ), emit: checkpoint
 
     script:
+    def dataset = remote_dataset ?: local_dataset
     def structure_flag = split_args.structure 
         ? "--structure ${split_args.structure}"
         : ""

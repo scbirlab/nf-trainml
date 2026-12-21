@@ -6,8 +6,8 @@ include {
     FilterBest;
 } from './arvore/best.nf'
 include {
-    Featurize as FeaturizeInitial;
-    Featurize as FeaturizeFinal;
+    Featurize as FeaturizeInnner;
+    Featurize as FeaturizeOuter;
 } from './arvore/featurize.nf'
 include {
     Setup;
@@ -16,8 +16,8 @@ include {
     Split;
 } from './arvore/split.nf'
 include { 
-  Train as TrainInitial;
-  Train as TrainFinal;
+  Train as TrainInner;
+  Train as TrainOuter;
 } from './arvore/train.nf'
 
 
@@ -55,33 +55,33 @@ workflow Arvore {
                 checkIfExists: true,
             )
         ] }
-    FeaturizeInitial(
-        split_ch.initial,
+    FeaturizeInner(
+        split_ch.inner,
         featurizer_config_ch,
         n_chunks,
         setup_ch.cache_dir,
     )
 
-    TrainInitial(
-        FeaturizeInitial.out,
+    TrainInner(
+        FeaturizeInner.out,
         setup_ch.hyperparams,
         xy_ch,
         setup_ch.cache_dir,
     )
 
     FilterBest(
-        TrainInitial.out.eval,
+        TrainInner.out.eval,
     )
     
-    FeaturizeFinal(
-        split_ch._final,
+    FeaturizeOuter(
+        split_ch.outer,
         featurizer_config_ch,
         n_chunks,
         setup_ch.cache_dir,
     )
 
-    TrainFinal(
-        FeaturizeFinal.out,
+    TrainOuter(
+        FeaturizeOuter.out,
         setup_ch.hyperparams
             .map { v -> [ v[0], v[1].config_i.toString(), v[1].config ] }
             .join(
@@ -106,10 +106,10 @@ workflow Arvore {
             ), 
         ] }
     MakeReadme(
-        TrainFinal.out.model
+        TrainOuter.out.model
             .map { v -> [ v[0].id ] + v[1..-1] }
             .combine( 
-                TrainFinal.out.eval
+                TrainOuter.out.eval
                     .map { v -> [ v[0].id ] + v[1..-1] },
                 by: 0,
             )
@@ -124,6 +124,7 @@ workflow Arvore {
     )
 
     emit:
-    MakeReadme.out
+    TrainOuter.out.model
+    TrainOuter.out.eval
 
 }

@@ -11,7 +11,7 @@ process ExpandConfigs {
     tuple val( id ), path( config ), path( grid )
 
     output:
-    tuple val( id ), path( 'configs/config_*.json' ), emit: configs
+    tuple val( id ), path( 'configs/config_*.json', arity: '1..*' ), emit: configs
     tuple val( id ), path( 'configs/grid.tsv' ), emit: manifest
 
     script:

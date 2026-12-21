@@ -29,6 +29,8 @@ process best_model {
     
     import pandas as pd
     
+    filter_metric = "${metric}"
+    
     df = pd.read_csv(
         "${table}",
         low_memory=False,
@@ -36,11 +38,17 @@ process best_model {
     ).assign(id="${id}")
     print(df)
 
+    df_val = df.loc[
+        df["split_name"] == "${split_name}"
+    ].copy()
+
+    if df_val.empty:
+        raise ValueError("No validation evaluations found")
+
     metric_cols = sorted(set([
         "${metric}", 
         "pearson", "rmse", "spearman"
     ]))
-    filter_metric = "${metric}"
 
     df_summary = (
         df
@@ -53,7 +61,7 @@ process best_model {
     df_summary = (
         df_summary
         [[col for col in metric_cols if col in df]]
-        .agg(["mean", "median", "std", "var"])
+        .agg(["count", "mean", "median", "std", "var"])
     )
     print(df_summary)
     df_summary.columns = [f"{col[0]}_{col[1]}" for col in df_summary.columns]

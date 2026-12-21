@@ -38,10 +38,16 @@ workflow Train {
         cache_dir,
     )
 
+    eval_inputs = data_ch
+        .flatMap { v -> v[1].keySet().collect { e -> [
+            v[0],
+            e,
+            v[1][e],
+        ] } }
     Evaluate(
         FitModel.out
             .combine(
-                train_input.map { v -> [ v[0], v[3], ] },
+                eval_inputs,
                 by: 0,
             ),
         cache_dir,

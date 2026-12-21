@@ -7,7 +7,7 @@ process ChunkData {
     val n_chunks
 
     output:
-    tuple val( meta ), path( "chunk/chunk_id=*/*.parquet" )
+    tuple val( meta ), path( "chunk/chunk_id=*/*.parquet", arity: '1..*' )
 
     script:
     """

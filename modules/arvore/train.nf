@@ -47,17 +47,19 @@ process Evaluate {
     publishDir(
         "${params.outputs}/${meta.id}/models/config_${meta.config_i}/rep_${meta.rep}/fold_${meta.fold}",
         mode: 'copy',
+        saveAs: { "${split_name}-${it}" }
     )
 
     input:
     tuple val( meta ),
         path( model ),
-        path( validation )
+        val( split_name ),
+        path( data )
     path cache
 
     output:
-    tuple val( meta ), path( 'metrics.json' ), emit: metrics
-    tuple val( meta ), path( 'evaluated.parquet' ), emit: data
+    tuple val( meta ), val( split_name ), path( 'metrics.json' ), emit: metrics
+    tuple val( meta ), val( split_name ), path( 'eval.parquet' ), emit: data
 
 
     script:
@@ -69,10 +71,10 @@ process Evaluate {
         "${model}" \\
         --trust-sklearn-trees \\
         --cache "${cache}" \\
-        --data ${validation} \\
+        --data ${data} \\
         --metric "pearson" "rmse" "spearman" "mae" \\
         --result metrics0.json \\
-        --output evaluated.parquet
+        --output eval.parquet
 
     python -c '
     import json
@@ -80,7 +82,7 @@ process Evaluate {
     with open("metrics0.json") as f:
         d = json.load(f)
     
-    d["split_name"] = "validation"
+    d["split_name"] = "${split_name}"
     
     with open("metrics.json", "w") as f:
         json.dump(d, f)
