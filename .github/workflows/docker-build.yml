@@ -36,8 +36,14 @@ jobs:
         run: |
           set -euo pipefail
 
-          VERSION=$(sed -nE "s/^params\.pipeline_version *= *'([^']+)'.*/\1/p" nextflow.config)
-          test -n "$VERSION"
+          VERSION=$(sed -nE "s/^[[:space:]]*params\.pipeline_version[[:space:]]*=[[:space:]]*'([^']+)'.*/\1/p" nextflow.config)
+
+          if [[ -z "$VERSION" ]]; then
+            echo "ERROR: Cannot extract pipeline_version from nextflow.config" >&2
+            exit 1
+          fi
+
+          echo "Pipeline version: $VERSION"
 
           IMAGE="ghcr.io/${GITHUB_REPOSITORY}"
 
