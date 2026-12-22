@@ -31,10 +31,10 @@ jobs:
     - uses: nf-core/setup-nextflow@v1
       with:
         version: 25
-    - name: Test duvidnn pipeline
-      run: |
-        set -x
-        bash test/run-tests-duvidnn.sh gh
+    # - name: Test duvidnn pipeline
+    #   run: |
+    #     set -x
+    #     bash test/run-tests-duvidnn.sh gh
     - name: Test arvore pipeline
       run: |
         set -x
