@@ -2,12 +2,10 @@
 .conda/
 .docker/
 .singularity/
-/outputs/
-/work/
-/test/outputs
-/test/work
-/test/*.html
-/test/slurm-*
+outputs/
+work/
+cache/
+slurm-*
 ~$*.xlsx
 *.html
 *.requirements.txt

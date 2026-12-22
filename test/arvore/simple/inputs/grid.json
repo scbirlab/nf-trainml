@@ -1,0 +1,9 @@
+{
+    "box.model.init_args.n_estimators": [20, 50],
+    "box.model.init_args.max_depth": [3, 6],
+    "box.features": [
+      ["x"],
+      ["z"],
+      ["z", "x"]
+    ]
+  }

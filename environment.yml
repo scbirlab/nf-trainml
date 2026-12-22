@@ -4,11 +4,15 @@ channels:
     - conda-forge
 
 dependencies:
-    - python==3.13
+    - python>=3.13
     - pip
     - conda-forge::duckdb-cli
     - conda-forge::git
     - conda-forge::jq
     - pip:
-        - "duvidnn[torch,chem,bio]>=0.0.6"
-        - "eluent>=0.0.2.post1"
+        - "arvore[trees,chem,bio]>=0.1.2"
+        - "aspect-data[chem,chemprop,chemeleon,esm,bio]>=0.1.4"
+        - "eluent>=0.0.7"
+        - "pandas>=2.2"
+        - "polars[pandas,pyarrow]"
+        - "pyarrow>=15"

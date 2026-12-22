@@ -2,9 +2,14 @@ name: Build and Push Docker image
 
 on:
   push:
-    # branches: [main]
-    # tags: ['v*']
+    branches: [main]
+    tags: ['v*']
   workflow_dispatch:
+    inputs:
+      refresh_dependencies:
+        description: Rebuild without cache and refresh base image
+        type: boolean
+        default: false
 
 jobs:
   build-and-push:
@@ -17,17 +22,61 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: docker/setup-buildx-action@v4
+
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: docker/build-push-action@v5
+      - name: Determine image tags
+        id: docker-tag
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          VERSION=$(sed -nE "s/^[[:space:]]*params\.pipeline_version[[:space:]]*=[[:space:]]*['\"]([^'\"]+)['\"].*/\1/p" nextflow.config)
+
+          if [[ -z "$VERSION" ]]; then
+            echo "ERROR: Cannot extract pipeline_version from nextflow.config" >&2
+            exit 1
+          fi
+
+          echo "Pipeline version: $VERSION"
+
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY}"
+
+          {
+            echo "tags<<EOF"
+
+            if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+              if [[ "$GITHUB_REF_NAME" != "v${VERSION}" ]]; then
+                echo "Git tag and pipeline version disagree" >&2
+                exit 1
+              fi
+
+              echo "${IMAGE}:v${VERSION}"
+            else
+              TAG="${GITHUB_REF_NAME//\//-}"
+              echo "${IMAGE}:${TAG}"
+
+              if [[ "$GITHUB_REF_NAME" == "main" ]]; then
+                echo "${IMAGE}:latest"
+              fi
+            fi
+
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build and push
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: Dockerfile
           push: true
-          tags: |
-            ghcr.io/${{ github.repository }}:latest
-            ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+          pull: true
+          no-cache: ${{ inputs.refresh_dependencies || false }}
+          cache-from: type=gha,scope=nf-trainml
+          cache-to: type=gha,scope=nf-trainml,mode=max,ignore-error=true
+          tags: ${{ steps.docker-tag.outputs.tags }}
