@@ -1,7 +1,7 @@
 
 name: Nextflow test
 
-oon:
+on:
   push:
     branches: [main]
   pull_request:
