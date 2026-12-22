@@ -40,6 +40,7 @@ workflow Train {
     eval_inputs = data_ch
         .flatMap { v -> v[1].keySet().collect { e -> [
             v[0],
+            v[1].train,
             e,
             v[1][e],
         ] } }
@@ -51,18 +52,15 @@ workflow Train {
                 v[1],
             ] }
             .combine(
-                train_input,
-                by: 0,
-            )
-            .combine(
                 eval_inputs,
                 by: 0,
             )
             .map { v -> [
                 v[1],  // complete model metadata
                 v[2],  // checkpoint
-                v[3],  // partition name
-                v[4],  // partition data
+                v[3],  // training data
+                v[4],  // partition name
+                v[5],  // partition data
             ] },
     )
 

@@ -28,7 +28,7 @@ process Train {
         ? "--validation '${validation}'"
         : ""
     def save_flags = inner 
-        ? "--set save.save_source_data=False --set save.save_transformed=False "
+        ? "--set save.save_source_data=false --set save.save_transformed=false "
         : ""
     """
     set -euox pipefail
@@ -61,9 +61,9 @@ process Evaluate {
     input:
     tuple val( meta ),
         path( model ),
-        path( training_data ),
+        path( training_data, stageAs: 'train.parquet' ),
         val( split_name ),
-        path( data )
+        path( data, stageAs: 'eval.parquet' )
 
     output:
     tuple val( meta ), val( split_name ), path( '*-metrics.json' ), emit: metrics
