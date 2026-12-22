@@ -14,6 +14,7 @@ process Train {
         path( train, stageAs: 'train.parquet' ),
         path( validation, stageAs: 'validation.parquet' ),
         path( config )
+    val inner
 
     output:
     tuple val( meta ), path( 'model.ao' )
@@ -26,6 +27,9 @@ process Train {
     def validation_flag = validation
         ? "--validation '${validation}'"
         : ""
+    def save_flags = inner 
+        ? "--set save.save_source_data=False --set save.save_transformed=False "
+        : ""
     """
     set -euox pipefail
     export OMP_NUM_THREADS=${task.cpus}
@@ -34,7 +38,7 @@ process Train {
     XDG_CACHE_HOME="\$(readlink -f cache-local)" \\
     arvore train "${train}" ${validation_flag} \\
         --config "${config}" ${targets} \\
-        --set fit.skip_eval=True \\
+        --set fit.skip_eval=True ${save_flags} \\
         --cache cache-local \\
         --checkpoint model.ao
 
@@ -57,6 +61,7 @@ process Evaluate {
     input:
     tuple val( meta ),
         path( model ),
+        path( training_data ),
         val( split_name ),
         path( data )
 

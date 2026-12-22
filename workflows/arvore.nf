@@ -66,6 +66,7 @@ workflow Arvore {
         FeaturizeInner.out,
         setup_ch.hyperparams,
         xy_ch,
+        Channel.value( true ),
     )
 
     FilterBest(
@@ -91,6 +92,7 @@ workflow Arvore {
             )
             .map { v -> [ v[0], [ config_i: v[1], config: v[2] ] ] },
         xy_ch,
+        Channel.value( false ),
     )
 
     readme_input = setup_ch.samples

@@ -10,6 +10,7 @@ workflow Train {
     data_ch
     hyperparam_ch
     xy_ch
+    is_inner
 
     main:    
     train_input = data_ch
@@ -33,6 +34,7 @@ workflow Train {
 
     FitModel(
         train_input,
+        is_inner,
     )
 
     eval_inputs = data_ch
@@ -48,6 +50,10 @@ workflow Train {
                 v[0],
                 v[1],
             ] }
+            .combine(
+                train_input,
+                by: 0,
+            )
             .combine(
                 eval_inputs,
                 by: 0,
