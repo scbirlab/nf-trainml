@@ -67,7 +67,7 @@ process Aspect {
 
     input:
     tuple val( meta ), path( dataset ), path( config )
-    path cache
+    val cache
 
     output:
     tuple val( meta ), path( "featurized.parquet" ), emit: data

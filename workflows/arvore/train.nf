@@ -10,7 +10,6 @@ workflow Train {
     data_ch
     hyperparam_ch
     xy_ch
-    cache_dir
 
     main:    
     train_input = data_ch
@@ -34,7 +33,6 @@ workflow Train {
 
     FitModel(
         train_input,
-        cache_dir,
     )
 
     eval_inputs = data_ch
@@ -60,7 +58,6 @@ workflow Train {
                 v[3],  // partition name
                 v[4],  // partition data
             ] },
-        cache_dir,
     )
 
     emit:

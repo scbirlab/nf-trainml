@@ -14,7 +14,6 @@ process Train {
         path( train, stageAs: 'train.parquet' ),
         path( validation, stageAs: 'validation.parquet' ),
         path( config )
-    path cache
 
     output:
     tuple val( meta ), path( 'model.ao' )
@@ -60,7 +59,6 @@ process Evaluate {
         path( model ),
         val( split_name ),
         path( data )
-    path cache
 
     output:
     tuple val( meta ), val( split_name ), path( '*-metrics.json' ), emit: metrics

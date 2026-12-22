@@ -51,7 +51,6 @@ workflow Split {
     // Workflow
     SplitDataOuter( 
         split_inputs_outer,
-        cache_dir,
         Channel.value( "splits" ),
     )  // id, split_method, [train, val, test]
 
@@ -116,7 +115,6 @@ workflow Split {
 
     SplitDataInner(
         split_inputs_inner,
-        cache_dir,
         Channel.value( "splits" ),
     )
     split_data_inner_out = SplitDataInner.out.data
