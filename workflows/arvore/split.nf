@@ -62,7 +62,6 @@ workflow Split {
                         .map { v -> [ v[0], v[1], v[-1] ] },
                     by: [0, 1],
                 ),
-            cache_dir,
             Channel.value( "best/data" ),
         )
     }

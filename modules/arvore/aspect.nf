@@ -59,6 +59,21 @@ process Aspect {
     tag "${meta.id}.${meta.rep}:k=${meta.fold}:${meta.split_name}.${meta.chunk_i}"
     label "big_time"
 
+    containerOptions {
+        switch (workflow.containerEngine) {
+            case 'docker':
+            case 'podman':
+                return "-v '${cache}:${cache}'"
+
+            case 'singularity':
+            case 'apptainer':
+                return "--bind '${cache}:${cache}'"
+
+            default:
+                return ''
+        }
+    }
+
     publishDir(
         "${params.outputs}/${meta.id}/featurized", 
         mode: 'copy',

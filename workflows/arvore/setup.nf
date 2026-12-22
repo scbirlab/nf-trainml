@@ -17,10 +17,11 @@ workflow Setup {
     // )
     file( cache_root ).mkdirs()
 
-    cache_dir = Channel.value( file( 
-        cache_root.toString(), 
-        checkIfExists: true,
-    ) )
+    // cache_dir = Channel.value( file( 
+    //     cache_root.toString(), 
+    //     checkIfExists: true,
+    // ) )
+    cache_dir = Channel.value( cache_root.toString() )
 
     csv_rows = sample_sheet
         .splitCsv( header: true )
